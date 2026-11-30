@@ -196,9 +196,22 @@
                 <label>Chọn file <code>.zip</code> (chứa PDF + MP3):</label>
                 <input type="file" id="zip-file-input" accept=".zip" class="form-control" />
               </div>
-              <button class="btn btn-ink btn-block" onclick="uploadAndExtractBookZip()">
+              <button id="btn-upload-book-zip" class="btn btn-ink btn-block" onclick="uploadAndExtractBookZip()">
                 📦 Upload & Giải Nén Vào /books
               </button>
+
+              <!-- THANH TIẾN TRÌNH UPLOAD TRỰC QUAN -->
+              <div id="zip-progress-wrapper" class="upload-progress-wrapper hidden">
+                <div class="upload-progress-header">
+                  <span id="zip-progress-status">⏳ Đang tải lên...</span>
+                  <strong id="zip-progress-percent">0%</strong>
+                </div>
+                <div class="upload-progress-track">
+                  <div id="zip-progress-bar" class="upload-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div id="zip-progress-detail" class="upload-progress-detail">0 MB / 0 MB (Gói 0/0)</div>
+              </div>
+
               <div id="zip-upload-log" class="ai-log-box hidden"></div>
             </div>
           </div>

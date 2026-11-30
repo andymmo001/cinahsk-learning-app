@@ -347,20 +347,38 @@ async function uploadAndExtractBookZip() {
   const folderName = document.getElementById('zip-folder-name').value.trim() || 'HSK_Giao_Trinh_Moi';
   const fileInput = document.getElementById('zip-file-input');
   const logBox = document.getElementById('zip-upload-log');
-  logBox.classList.remove('hidden');
+  const btnUpload = document.getElementById('btn-upload-book-zip');
+
+  const progWrap = document.getElementById('zip-progress-wrapper');
+  const progStatus = document.getElementById('zip-progress-status');
+  const progPct = document.getElementById('zip-progress-percent');
+  const progBar = document.getElementById('zip-progress-bar');
+  const progDetail = document.getElementById('zip-progress-detail');
 
   if (!fileInput.files || !fileInput.files[0]) {
+    logBox.classList.remove('hidden');
     logBox.textContent = `⚠️ Vui lòng chọn một file .zip trước khi bấm Upload!`;
     return;
   }
 
   const file = fileInput.files[0];
-  const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB mỗi gói (Vượt hoàn toàn giới hạn của Cloudflare & Coolify Proxy)
+  const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB mỗi gói
   const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
   const uploadId = Date.now().toString(36);
-  const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+  const totalMB = (file.size / (1024 * 1024)).toFixed(1);
 
-  logBox.textContent = `📦 Bắt đầu tải lên "${file.name}" (${sizeMB} MB) theo ${totalChunks} gói nhỏ (2MB/gói) vào /books/${folderName}...`;
+  if (btnUpload) {
+    btnUpload.disabled = true;
+    btnUpload.textContent = '⏳ Đang tải lên & giải nén...';
+  }
+
+  progWrap.classList.remove('hidden');
+  logBox.classList.remove('hidden');
+  progBar.style.width = '0%';
+  progPct.textContent = '0%';
+  progStatus.textContent = `📦 Đang tải lên "${file.name}"...`;
+  progDetail.textContent = `0.0 MB / ${totalMB} MB (Gói 0/${totalChunks})`;
+  logBox.textContent = `📦 Bắt đầu tải lên "${file.name}" (${totalMB} MB) vào /books/${folderName}...`;
 
   try {
     for (let idx = 0; idx < totalChunks; idx++) {
@@ -370,9 +388,16 @@ async function uploadAndExtractBookZip() {
       const arrayBuf = await blobSlice.arrayBuffer();
       const chunkBase64 = arrayBufferToBase64(arrayBuf);
 
-      const pct = Math.round(((idx + 1) / totalChunks) * 100);
-      logBox.textContent = `⏳ Đang tải gói ${idx + 1}/${totalChunks} (${pct}% — ${sizeMB} MB)...` +
-        (idx + 1 === totalChunks ? `\n🔄 Đang giải nén file .zip trên Server...` : '');
+      const isLastChunk = idx + 1 === totalChunks;
+      const uploadedMB = (end / (1024 * 1024)).toFixed(1);
+      const pct = isLastChunk ? 95 : Math.round(((idx + 1) / totalChunks) * 95);
+
+      progBar.style.width = `${pct}%`;
+      progPct.textContent = `${pct}%`;
+      progStatus.textContent = isLastChunk
+        ? `🔄 Đã tải xong 100% dung lượng — Đang giải nén file .zip trên Server...`
+        : `⏳ Đang tải gói ${idx + 1}/${totalChunks}...`;
+      progDetail.textContent = `${uploadedMB} MB / ${totalMB} MB (Gói ${idx + 1}/${totalChunks})`;
 
       const res = await fetch('/api/admin/upload-book-chunk', {
         method: 'POST',
@@ -400,6 +425,12 @@ async function uploadAndExtractBookZip() {
       }
 
       if (data.completed) {
+        progBar.style.width = '100%';
+        progPct.textContent = '100%';
+        progPct.style.color = 'var(--jade)';
+        progStatus.textContent = `✅ Hoàn tất tải lên & giải nén vào /books/${folderName}!`;
+        progDetail.textContent = `${totalMB} MB / ${totalMB} MB (Hoàn thành ${totalChunks}/${totalChunks} gói)`;
+
         adminState.booksPackages = data.booksPackages;
         document.getElementById('kpi-total-books').textContent = data.booksPackages.length;
         renderBooksAndCourseCreator();
@@ -407,7 +438,14 @@ async function uploadAndExtractBookZip() {
       }
     }
   } catch (err) {
+    progStatus.textContent = `❌ Tải lên thất bại!`;
+    progPct.style.color = 'var(--cinnabar)';
     logBox.textContent = `❌ Lỗi tải lên: ${err.message}`;
+  } finally {
+    if (btnUpload) {
+      btnUpload.disabled = false;
+      btnUpload.textContent = '📦 Upload & Giải Nén Vào /books';
+    }
   }
 }
 
