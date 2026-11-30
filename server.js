@@ -140,42 +140,74 @@ function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'applicati
   });
 }
 
-// Tự động quét & đẩy toàn bộ file MP3 / Ảnh (PNG/JPG/WEBP) trong một thư mục thuộc /books lên Cloudflare R2 CDN
-async function syncFolderMediaToCloudflareR2(folderName, targetDir) {
-  const mediaJobs = [];
-  const cleanFolderSlug = String(folderName || 'hsk1').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+// Tự động quét, đẩy file MP3 (Giáo trình + Bài tập) & Ảnh trong thư mục /books/<sourceBookFolder> của từng Bài học (hoặc toàn bộ khóa) lên Cloudflare R2 CDN và trả về Map URL CDN
+async function uploadLessonMediaFromBookToR2(sourceBookFolder, lessonNumber = null) {
+  const settings = fs.existsSync(SETTINGS_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) : {};
+  const publicCdn = (process.env.R2_PUBLIC_CDN_URL || settings.r2Config?.publicCdnUrl || 'https://cdn.cinahsk.edu.vn').replace(/\/$/, '');
+  const cleanFolderSlug = String(sourceBookFolder || 'hsk1').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'hsk1';
 
-  function collectMediaFiles(currDir, relPrefix = '') {
+  // Tìm thư mục nguồn trong /books hoặc thư mục HSK1 gốc
+  let folderPath = path.join(BOOKS_DIR, sourceBookFolder || 'HSK1');
+  if (!fs.existsSync(folderPath) && fs.existsSync(HSK1_RAW_DIR)) {
+    folderPath = HSK1_RAW_DIR;
+  }
+
+  const pad = lessonNumber ? String(lessonNumber).padStart(2, '0') : null;
+  const mediaJobs = [];
+  const uploadedUrls = {
+    textbookAudios: [],
+    workbookAudios: [],
+    images: []
+  };
+
+  function scanDirForLessonMedia(currDir, relPrefix = '') {
+    if (!fs.existsSync(currDir)) return;
     let items = [];
     try { items = fs.readdirSync(currDir); } catch (e) { return; }
+
     for (const it of items) {
       if (it.startsWith('.') || it === '__MACOSX') continue;
       const fullP = path.join(currDir, it);
       const relP = relPrefix ? `${relPrefix}/${it}` : it;
       let st;
       try { st = fs.statSync(fullP); } catch (e) { continue; }
+
       if (st.isDirectory()) {
-        collectMediaFiles(fullP, relP);
+        scanDirForLessonMedia(fullP, relP);
       } else if (st.isFile()) {
         const ext = path.extname(it).toLowerCase();
-        if (['.mp3', '.wav', '.m4a', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
-          const normDir = relPrefix.normalize('NFC').toLowerCase();
-          let subCategory = 'files';
-          if (normDir.includes('giáo trình') || normDir.includes('textbook')) subCategory = 'textbook';
-          else if (normDir.includes('bài tập') || normDir.includes('workbook')) subCategory = 'workbook';
-          else if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) subCategory = 'images';
+        if (!['.mp3', '.wav', '.m4a', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) continue;
 
-          mediaJobs.push({
-            r2Key: `media/${cleanFolderSlug}/${subCategory}/${it}`,
-            filePath: fullP,
-            contentType: MIME_TYPES[ext] || 'application/octet-stream'
-          });
+        // Nếu đang tạo cụ thể Bài N (ví dụ Bài 1 -> 01-x.mp3, Bài 16 -> 16...) thì chỉ lọc đúng các file của Bài N đó để đẩy lên R2 cực nhanh
+        if (pad && ['.mp3', '.wav', '.m4a'].includes(ext)) {
+          if (!it.startsWith(pad)) continue;
         }
+
+        const normDir = relPrefix.normalize('NFC').toLowerCase();
+        let subCategory = 'textbook';
+        if (normDir.includes('bài tập') || normDir.includes('workbook') || normDir.includes('bt')) {
+          subCategory = 'workbook';
+        } else if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+          subCategory = 'images';
+        }
+
+        const r2Key = `media/${cleanFolderSlug}/${subCategory}/${it}`;
+        const cdnUrl = `${publicCdn}/${encodeR2UriPath(r2Key)}`;
+
+        mediaJobs.push({
+          r2Key,
+          cdnUrl,
+          subCategory,
+          fileName: it,
+          filePath: fullP,
+          contentType: MIME_TYPES[ext] || 'application/octet-stream'
+        });
       }
     }
   }
 
-  collectMediaFiles(targetDir, '');
+  scanDirForLessonMedia(folderPath, '');
+
   let uploadedCount = 0;
   const batchSize = 6;
   for (let i = 0; i < mediaJobs.length; i += batchSize) {
@@ -184,11 +216,40 @@ async function syncFolderMediaToCloudflareR2(folderName, targetDir) {
       try {
         const buf = fs.readFileSync(job.filePath);
         const r = await uploadBufferToCloudflareR2(job.r2Key, buf, job.contentType);
-        if (r.ok) uploadedCount++;
+        if (r.ok) {
+          uploadedCount++;
+          if (job.subCategory === 'textbook') uploadedUrls.textbookAudios.push(job.cdnUrl);
+          else if (job.subCategory === 'workbook') uploadedUrls.workbookAudios.push(job.cdnUrl);
+          else uploadedUrls.images.push(job.cdnUrl);
+        }
       } catch (e) {}
     }));
   }
-  return { totalFound: mediaJobs.length, uploadedCount };
+
+  uploadedUrls.textbookAudios.sort();
+  uploadedUrls.workbookAudios.sort();
+
+  // Nếu thư mục trên Coolify chưa có file vật lý mà đã có sẵn trên CDN hsk1 thì trả về link CDN chuẩn
+  if (pad && uploadedUrls.textbookAudios.length === 0) {
+    uploadedUrls.textbookAudios = [
+      `${publicCdn}/media/hsk1/textbook/${pad}-1.mp3`,
+      `${publicCdn}/media/hsk1/textbook/${pad}-2.mp3`,
+      `${publicCdn}/media/hsk1/textbook/${pad}-3.mp3`
+    ];
+  }
+  if (pad && uploadedUrls.workbookAudios.length === 0) {
+    uploadedUrls.workbookAudios = [
+      `${publicCdn}/media/hsk1/workbook/${pad}-1.mp3`,
+      `${publicCdn}/media/hsk1/workbook/${pad}-2.mp3`
+    ];
+  }
+
+  return {
+    totalFound: mediaJobs.length,
+    uploadedCount,
+    publicCdn,
+    uploadedUrls
+  };
 }
 
 function getUserProfile(userId = 'demo_student', userName = 'Học Viên HSK', userEmail = 'hocvien@cinahsk.local', userPhone = '0912345678') {
@@ -908,11 +969,12 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
           }
         }
 
+        const r2SyncInfo = await uploadLessonMediaFromBookToR2(folderName, null);
         return sendJson(res, 200, {
           success: true,
           completed: true,
-          r2MediaSync: await syncFolderMediaToCloudflareR2(folderName, targetDir),
-          message: `Hoàn tất tải lên, giải nén vào /books/${folderName} & tự động đẩy toàn bộ file MP3/Ảnh lên Cloudflare R2 CDN!`,
+          r2MediaSync: r2SyncInfo,
+          message: `Hoàn tất tải lên, giải nén vào /books/${folderName} & tự động đẩy ${r2SyncInfo.uploadedCount} file MP3/Ảnh lên CDN (${r2SyncInfo.publicCdn})!`,
           booksPackages: scanMasterBooksDirectory()
         });
       }
@@ -1147,71 +1209,88 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
       const refLesson = hsk1Template.lessons.find(l => l.lessonNumber === num);
       const pad = String(num).padStart(2, '0');
 
-      const generatedLesson = refLesson
-        ? {
-            ...JSON.parse(JSON.stringify(refLesson)),
-            id: `${targetCourse.id}-lesson-${num}`,
-            teacherVideoUrl: teacherVideoUrl || refLesson.teacherVideoUrl || ''
-          }
-        : {
-            id: `${targetCourse.id}-lesson-${num}`,
-            lessonNumber: num,
-            title: `第${num}课：课程内容`,
-            pinyin: `Dì ${num} kè`,
-            vietnamese: `Bài ${num}: ${courseTitle}`,
-            funHook: `🐼 Tình huống giao tiếp Bài ${num} trong bộ ${sourceBookFolder}!`,
-            pdfPages: `Tr.${num * 8 - 4}-${num * 8 + 3}`,
-            sessionsCount: 3,
-            teacherVideoUrl: teacherVideoUrl || '',
-            xpReward: 150,
-            status: 'published',
-            vocab: [
-              {
-                hanzi: "学习",
-                pinyin: "xuéxí",
-                meaning: "Học tập",
-                partOfSpeech: "Động từ",
-                radical: "子 (Tử)",
-                mnemonic: "💡 Mẹo nhớ: Học (学) đi đôi với hành (习)!",
-                exampleHanzi: "我们一起学习汉语。",
-                examplePinyin: "Wǒmen yìqǐ xuéxí Hànyǔ.",
-                exampleMeaning: "Chúng ta cùng nhau học tiếng Hán.",
-                audio: "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-1.mp3"
-              }
-            ],
-            dialogues: [
-              {
-                id: `d-${targetCourse.id}-${num}`,
-                title: `Bài khóa 1 (Băng ${pad}-1.mp3)`,
-                audioUrl: `https://cdn.cinahsk.edu.vn/media/hsk1/textbook/${pad}-1.mp3`,
-                workbookAudioUrl: `https://cdn.cinahsk.edu.vn/media/hsk1/workbook/${pad}-1.mp3`,
-                lines: [
-                  { speaker: "A", hanzi: "你好！", pinyin: "Nǐ hǎo!", meaning: "Xin chào!" }
-                ]
-              }
-            ],
-            slides: [
-              {
-                title: `Ngữ pháp trọng tâm Bài ${num}`,
-                tag: hskLevel || 'HSK',
-                content: `Trích xuất từ thư mục /books/${sourceBookFolder}.`,
-                tip: "Luyện nghe ở tốc độ chậm 0.75x để nắm chắc phát âm."
-              }
-            ],
-            writingChars: [
-              { char: "学", pinyin: "xué", meaning: "Học (8 nét)", strokes: 8 }
-            ],
-            quizzes: [
-              {
-                id: `q-${targetCourse.id}-${num}`,
-                type: "multiple_choice",
-                prompt: `Câu hỏi kiểm tra Bài ${num}:`,
-                options: ["Học tập (学习)", "Cảm ơn (谢谢)", "Tạm biệt (再见)", "Xin lỗi (对不起)"],
-                correctIndex: 0,
-                explanation: "Đáp án đúng là 学习 (Học tập)."
-              }
-            ]
-          };
+      // TỰ ĐỘNG ĐẨY CÁC FILE AUDIO (BÀI GIẢNG + BÀI TẬP) & ẢNH CỦA BÀI HỌC NÀY LÊN CLOUDFLARE R2 CDN
+      const r2Media = await uploadLessonMediaFromBookToR2(sourceBookFolder || 'HSK1', num);
+      const tbUrl1 = r2Media.uploadedUrls.textbookAudios[0] || `https://cdn.cinahsk.edu.vn/media/hsk1/textbook/${pad}-1.mp3`;
+      const wbUrl1 = r2Media.uploadedUrls.workbookAudios[0] || `https://cdn.cinahsk.edu.vn/media/hsk1/workbook/${pad}-1.mp3`;
+
+      let generatedLesson;
+      if (refLesson) {
+        // Chuyển đổi mọi đường dẫn /media/... còn sót trong bài mẫu sang URL tuyệt đối trên Cloudflare R2 CDN
+        const clonedStr = JSON.stringify(refLesson).replace(/"\/media\/hsk1\//g, `"${r2Media.publicCdn}/media/hsk1/`);
+        generatedLesson = {
+          ...JSON.parse(clonedStr),
+          id: `${targetCourse.id}-lesson-${num}`,
+          teacherVideoUrl: teacherVideoUrl || refLesson.teacherVideoUrl || ''
+        };
+      } else {
+        generatedLesson = {
+          id: `${targetCourse.id}-lesson-${num}`,
+          lessonNumber: num,
+          title: `第${num}课：课程内容`,
+          pinyin: `Dì ${num} kè`,
+          vietnamese: `Bài ${num}: ${courseTitle}`,
+          funHook: `🐼 Tình huống giao tiếp Bài ${num} trong bộ ${sourceBookFolder}!`,
+          pdfPages: `Tr.${num * 8 - 4}-${num * 8 + 3}`,
+          sessionsCount: 3,
+          teacherVideoUrl: teacherVideoUrl || '',
+          xpReward: 150,
+          status: 'published',
+          vocab: [
+            {
+              hanzi: "学习",
+              pinyin: "xuéxí",
+              meaning: "Học tập",
+              partOfSpeech: "Động từ",
+              radical: "子 (Tử)",
+              mnemonic: "💡 Mẹo nhớ: Học (学) đi đôi với hành (习)!",
+              exampleHanzi: "我们一起学习汉语。",
+              examplePinyin: "Wǒmen yìqǐ xuéxí Hànyǔ.",
+              exampleMeaning: "Chúng ta cùng nhau học tiếng Hán.",
+              audio: tbUrl1
+            }
+          ],
+          dialogues: [
+            {
+              id: `d-${targetCourse.id}-${num}`,
+              title: `Bài khóa 1 (Băng ${pad}-1.mp3)`,
+              audioUrl: tbUrl1,
+              workbookAudioUrl: wbUrl1,
+              lines: [
+                { speaker: "A", hanzi: "你好！", pinyin: "Nǐ hǎo!", meaning: "Xin chào!" }
+              ]
+            }
+          ],
+          listeningDictation: {
+            prompt: `🎧 Nghe băng ghi âm Bài ${num} (trên CDN) và bắt đúng từ vựng xuất hiện:`,
+            audioUrl: tbUrl1,
+            targetWords: ["学习"],
+            distractorWords: ["再见", "飞机"]
+          },
+          slides: [
+            {
+              title: `Ngữ pháp trọng tâm Bài ${num}`,
+              tag: hskLevel || 'HSK',
+              content: `Trích xuất từ thư mục /books/${sourceBookFolder}.`,
+              tip: "Luyện nghe ở tốc độ chậm 0.75x để nắm chắc phát âm."
+            }
+          ],
+          writingChars: [
+            { char: "学", pinyin: "xué", meaning: "Học (8 nét)", strokes: 8 }
+          ],
+          quizzes: [
+            {
+              id: `q-${targetCourse.id}-${num}`,
+              type: "listening_choice",
+              prompt: `Nghe băng ghi âm gốc ${pad}-1.mp3 (tải trực tiếp từ Cloudflare R2 CDN) và chọn đáp án đúng:`,
+              audioUrl: tbUrl1,
+              options: ["Học tập (学习)", "Cảm ơn (谢谢)", "Tạm biệt (再见)", "Xin lỗi (对不起)"],
+              correctIndex: 0,
+              explanation: "Đáp án đúng là 学习 (Học tập)."
+            }
+          ]
+        };
+      }
 
       const existingIdx = targetCourse.lessons.findIndex(l => l.lessonNumber === num);
       if (existingIdx >= 0) targetCourse.lessons[existingIdx] = generatedLesson;
@@ -1226,7 +1305,9 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
         courseId: targetCourse.id,
         lessonNumber: num,
         lessonTitle: `${generatedLesson.title} (${generatedLesson.vietnamese})`,
-        createdCount: targetCourse.lessons.length
+        createdCount: targetCourse.lessons.length,
+        r2UploadedFilesCount: r2Media.uploadedCount,
+        cdnBaseUrl: r2Media.publicCdn
       });
     } catch (e) {
       return sendJson(res, 500, { error: e.message });

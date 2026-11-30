@@ -852,8 +852,11 @@ async function approveAndGenerateCourseLessons() {
       const pct = Math.round((doneCount / total) * 100);
       progBar.style.width = `${pct}%`;
       progCounter.textContent = `${doneCount} / ${total} bài (${pct}%)`;
-      progDetail.textContent = `Vừa tạo xong Bài ${lessonNum}: ${data.lessonTitle}`;
-      logBox.textContent += `\n✅ [${doneCount}/${total}] Đã tạo xong Bài ${lessonNum}: ${data.lessonTitle}`;
+      const cdnInfo = data.r2UploadedFilesCount > 0
+        ? ` (Đã đẩy ${data.r2UploadedFilesCount} file Audio/Ảnh lên CDN ${data.cdnBaseUrl})`
+        : ` (Đã gắn link Audio CDN ${data.cdnBaseUrl || 'https://cdn.cinahsk.edu.vn'})`;
+      progDetail.textContent = `Vừa tạo xong Bài ${lessonNum}: ${data.lessonTitle}${cdnInfo}`;
+      logBox.textContent += `\n✅ [${doneCount}/${total}] Đã tạo xong Bài ${lessonNum}: ${data.lessonTitle}${cdnInfo}`;
     }
 
     progStatus.textContent = `🎉 Đã tạo hoàn tất ${total}/${total} bài học của khóa "${courseTitle}"!`;
