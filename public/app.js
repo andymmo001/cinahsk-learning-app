@@ -509,36 +509,60 @@ function nextVocab() {
   renderVocabStage();
 }
 
-// Giọng đọc AI (SpeechSynthesis) tự động kéo dài âm và giảm tốc độ theo cấp độ HSK,
-// đặc biệt với từ ngắn (1-2 chữ Hán) sẽ đọc chậm rãi 2 lần (Lần 1 chậm rãi -> Nghỉ nhịp -> Lần 2 rõ từng chữ)
+// ============================================================================
+// HỆ THỐNG ÂM THANH 100% TIẾNG TRUNG CHUẨN BẮC KINH (PURE MANDARIN AUDIO)
+// Loại bỏ hoàn toàn lời dẫn Tiếng Anh ("Lesson 1, Text 1, you, good...") trong file MP3 gốc của NXB
+// và tránh việc trình duyệt thiếu gói giọng zh-CN đọc nhầm sang giọng Tiếng Anh!
+// ============================================================================
 let activeTtsTimer = null;
+
+function extractPureChineseText(rawStr) {
+  if (!rawStr) return '';
+  // Chỉ giữ lại các ký tự chữ Hán và dấu câu tiếng Trung để đảm bảo 100% không bao giờ đọc dính tiếng Anh hay tiếng Việt
+  const matches = String(rawStr).match(/[\u4e00-\u9fa5，。？！、；：]+/g);
+  return matches ? matches.join('，') : String(rawStr).trim();
+}
+
 function speakText(text) {
-  if (!('speechSynthesis' in window) || !text) return;
-  window.speechSynthesis.cancel();
+  if (!text) return;
   if (activeTtsTimer) clearTimeout(activeTtsTimer);
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-  const cleanText = String(text).trim();
-  // Quy đổi tốc độ đọc TTS chậm hơn MP3 một nhịp để rõ thanh điệu (1, 2, 3, 4)
-  const ttsRate = Math.max(0.55, Number((currentAudioSpeed * 0.85).toFixed(2)));
+  const pureChinese = extractPureChineseText(text);
+  if (!pureChinese) return;
 
-  const utter1 = new SpeechSynthesisUtterance(cleanText);
-  utter1.lang = 'zh-CN';
-  utter1.rate = ttsRate;
-  utter1.pitch = 1.0;
+  const isSlowMode = currentAudioSpeed <= 0.85;
+  const player = document.getElementById('global-audio-player');
+  const ttsUrl1 = `/api/tts?text=${encodeURIComponent(pureChinese)}&slow=${isSlowMode ? '1' : '0'}`;
 
-  // Nếu là từ đơn hoặc cụm ngắn (<= 4 ký tự) ở trình độ sơ cấp -> Tự động đọc lặp lại lần 2 chậm hơn nữa sau 650ms để âm dài và thấm vào tai học viên
-  if (cleanText.length <= 4 && currentAudioSpeed <= 0.85) {
-    utter1.onend = () => {
+  player.src = ttsUrl1;
+  player.preservesPitch = true;
+  player.mozPreservesPitch = true;
+  player.webkitPreservesPitch = true;
+  player.playbackRate = currentAudioSpeed;
+
+  // Nếu là từ vựng hoặc câu ngắn (<= 6 chữ Hán) ở trình độ sơ cấp -> Tự động đọc lặp lại lần 2 chậm rõ từng chữ sau 650ms
+  player.onended = () => {
+    player.onended = null;
+    if (pureChinese.length <= 6 && isSlowMode) {
       activeTtsTimer = setTimeout(() => {
-        const utter2 = new SpeechSynthesisUtterance(cleanText.split('').join('，'));
-        utter2.lang = 'zh-CN';
-        utter2.rate = Math.max(0.5, Number((ttsRate - 0.08).toFixed(2)));
-        window.speechSynthesis.speak(utter2);
+        const spacedChinese = Array.from(pureChinese.replace(/[，。？！]/g, '')).join('，');
+        player.src = `/api/tts?text=${encodeURIComponent(spacedChinese)}&slow=1`;
+        player.playbackRate = Math.max(0.6, currentAudioSpeed - 0.08);
+        player.play().catch(() => {});
       }, 650);
-    };
-  }
+    }
+  };
 
-  window.speechSynthesis.speak(utter1);
+  player.play().catch(() => {
+    // Fallback nếu mất mạng mới gọi giọng zh-CN của máy
+    if ('speechSynthesis' in window) {
+      const utter = new SpeechSynthesisUtterance(pureChinese);
+      utter.lang = 'zh-CN';
+      utter.rate = Math.max(0.55, currentAudioSpeed * 0.85);
+      window.speechSynthesis.speak(utter);
+    }
+  });
 }
 
 function speakCurrentVocab() {
@@ -547,16 +571,34 @@ function speakCurrentVocab() {
   if (item) speakText(item.hanzi);
 }
 
+// Phát cả từ vựng kèm câu ví dụ bằng 100% Tiếng Trung chuẩn (thay vì phát đầu file MP3 gốc có tiếng Anh giới thiệu)
 function playRealMp3ForVocab() {
   const list = appState.activeLesson?.vocab || [];
   const item = list[appState.vocabIndex];
-  if (item && item.audio) playAudioUrl(item.audio);
+  if (!item) return;
+  const fullChinese = item.exampleHanzi
+    ? `${item.hanzi}，${item.exampleHanzi}`
+    : item.hanzi;
+  speakText(fullChinese);
 }
 
-function playAudioUrl(url) {
+// Phát toàn bộ các câu chữ Hán của một đoạn hội thoại (100% Tiếng Trung sạch, không có lời dẫn tiếng Anh ở đầu băng)
+function playPureMandarinDialogue(dialogueIndex) {
+  const dialogues = appState.activeLesson?.dialogues || [];
+  const d = dialogues[dialogueIndex];
+  if (!d || !d.lines) return;
+  const allChineseLines = d.lines.map(l => extractPureChineseText(l.hanzi)).filter(Boolean).join('。');
+  speakText(allChineseLines);
+}
+
+function playAudioUrl(url, fallbackChineseText = '') {
+  if (fallbackChineseText) {
+    speakText(fallbackChineseText);
+    return;
+  }
   const player = document.getElementById('global-audio-player');
+  player.onended = null;
   player.src = url;
-  // Giữ nguyên cao độ giọng nói tự nhiên (không bị trầm/méo giọng khi làm chậm file MP3)
   player.preservesPitch = true;
   player.mozPreservesPitch = true;
   player.webkitPreservesPitch = true;
@@ -647,19 +689,17 @@ function renderDialogues() {
   const blindListen = document.getElementById('chk-blind-listen')?.checked ?? false;
   const container = document.getElementById('dialogue-list');
 
-  container.innerHTML = dialogues.map(d => `
+  container.innerHTML = dialogues.map((d, dIdx) => `
     <div class="dialogue-box">
       <div class="dialogue-header">
         <h4>📜 ${d.title}</h4>
         <div class="dialogue-audio-controls">
-          <button class="btn btn-cinnabar btn-sm" onclick="playAudioUrl('${d.audioUrl}')">
-            ▶️ Nghe Băng Bài Học (${currentAudioSpeed}x)
+          <button class="btn btn-cinnabar btn-sm" onclick="playPureMandarinDialogue(${dIdx})">
+            ▶️ Nghe Hội Thoại Tiếng Trung Chuẩn (${currentAudioSpeed}x)
           </button>
-          ${d.workbookAudioUrl ? `
-            <button class="btn btn-outline-ink btn-sm" onclick="playAudioUrl('${d.workbookAudioUrl}')">
-              📝 Nghe Băng Bài Tập (${currentAudioSpeed}x)
-            </button>
-          ` : ''}
+          <button class="btn btn-outline-ink btn-sm" onclick="playAudioUrl('${d.audioUrl}')">
+            💿 Băng Gốc NXB (${currentAudioSpeed}x)
+          </button>
         </div>
       </div>
 
@@ -688,14 +728,15 @@ function renderListeningDictationGame() {
   if (!box || !dict) return;
 
   const allPool = [...(dict.targetWords || []), ...(dict.distractorWords || [])];
+  const targetChineseStr = (dict.targetWords || []).join('，');
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
       <div>
         <span class="seal-tag">MINI-GAME LUYỆN TAI NGHE</span>
         <h4 style="font-family:'Noto Serif SC',serif;font-size:18px;">🎯 Thử Thách Nghe Băng Bắt Từ Vựng</h4>
       </div>
-      <button class="btn btn-cinnabar btn-sm" onclick="playAudioUrl('${dict.audioUrl}')">
-        🔊 Phát Băng Thử Thách (${currentAudioSpeed}x)
+      <button class="btn btn-cinnabar btn-sm" onclick="speakText('${targetChineseStr}')">
+        🔊 Phát Âm Thanh Thử Thách (${currentAudioSpeed}x)
       </button>
     </div>
     <p class="muted-text">${dict.prompt}</p>
@@ -1160,15 +1201,21 @@ function renderQuizStage() {
       </div>
     `;
   } else {
+    const correctAnswerChinese = extractPureChineseText((q.options || [])[q.correctIndex] || q.prompt);
     container.innerHTML = `
       <div class="xuan-flashcard" style="text-align:left;">
         <span class="seal-tag">${q.type === 'listening_choice' ? 'Bài Tập Nghe' : 'Trắc Nghiệm'}</span>
         <div class="quiz-prompt" style="margin-top:10px;">${q.prompt}</div>
-        ${q.audioUrl ? `
-          <div style="margin-bottom:16px;">
-            <button class="btn btn-bamboo" onclick="playAudioUrl('${q.audioUrl}')">
-              🔊 Phát Băng Ghi Âm
+        ${(q.audioUrl || q.type === 'listening_choice') ? `
+          <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-bamboo" onclick="speakText('${correctAnswerChinese}')">
+              🔊 Phát Câu Tiếng Trung (${currentAudioSpeed}x)
             </button>
+            ${q.audioUrl ? `
+              <button class="btn btn-outline-ink btn-sm" onclick="playAudioUrl('${q.audioUrl}')">
+                💿 Nghe Băng Gốc NXB
+              </button>
+            ` : ''}
           </div>
         ` : ''}
         <div class="quiz-options">

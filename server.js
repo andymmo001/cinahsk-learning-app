@@ -1951,6 +1951,59 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
     }
   }
 
+  // API Phát âm thanh Tiếng Trung Chuẩn Bản Xứ (100% Pure Mandarin Neural TTS Proxy - Loại bỏ hoàn toàn tiếng Anh trong băng MP3 gốc hoặc trình duyệt thiếu voice zh-CN)
+  if (pathname === '/api/tts' && req.method === 'GET') {
+    const text = String(parsedUrl.query.text || '').trim();
+    const slow = parsedUrl.query.slow === '1' || parsedUrl.query.slow === 'true';
+    if (!text) {
+      res.writeHead(400);
+      return res.end('Missing text');
+    }
+
+    // Cache file MP3 đã sinh vào /data/audio để phát tức thì 0ms ở những lần sau
+    const cacheDir = path.join(DATA_DIR, 'audio');
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const hashKey = crypto.createHash('md5').update(`${text}_${slow ? 'slow' : 'norm'}`).digest('hex');
+    const cachedMp3Path = path.join(cacheDir, `${hashKey}.mp3`);
+
+    if (fs.existsSync(cachedMp3Path) && fs.statSync(cachedMp3Path).size > 200) {
+      return serveMediaFile(req, res, cachedMp3Path);
+    }
+
+    const ttsSpeed = slow ? '0.24' : '0.8';
+    const googleTtsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=${ttsSpeed}&q=${encodeURIComponent(text)}`;
+
+    https.get(googleTtsUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+      }
+    }, (ttsRes) => {
+      if (ttsRes.statusCode !== 200) {
+        res.writeHead(502);
+        return res.end('TTS upstream error');
+      }
+      const chunks = [];
+      ttsRes.on('data', c => chunks.push(c));
+      ttsRes.on('end', () => {
+        const buf = Buffer.concat(chunks);
+        if (buf.length > 200) {
+          try { fs.writeFileSync(cachedMp3Path, buf); } catch (e) {}
+        }
+        res.writeHead(200, {
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': buf.length,
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=31536000'
+        });
+        res.end(buf);
+      });
+    }).on('error', (err) => {
+      res.writeHead(500);
+      res.end(err.message);
+    });
+    return;
+  }
+
   // Phục vụ file MP3 từ thư mục HSK1 / books hoặc tự động Redirect 302 sang Cloudflare R2 CDN nếu chạy trên Coolify
   if (pathname.startsWith('/media/hsk1/')) {
     const cdnRedirectUrl = `https://cdn.cinahsk.edu.vn${req.url}`;
