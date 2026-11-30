@@ -140,6 +140,219 @@ function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'applicati
   });
 }
 
+// Trích xuất văn bản từ các file PDF trong thư mục /books/<sourceBookFolder> bằng pdftotext (Poppler) và gọi Gemini AI sinh bài học 100% Giải nghĩa Tiếng Việt
+function extractTextFromBookPdfForLesson(sourceBookFolder, lessonNumber) {
+  let folderPath = path.join(BOOKS_DIR, sourceBookFolder || 'HSK1');
+  if (!fs.existsSync(folderPath) && fs.existsSync(HSK1_RAW_DIR)) {
+    folderPath = HSK1_RAW_DIR;
+  }
+  if (!fs.existsSync(folderPath)) return '';
+
+  const pdfFiles = [];
+  function findPdfs(dir) {
+    let items = [];
+    try { items = fs.readdirSync(dir); } catch (e) { return; }
+    for (const it of items) {
+      if (it.startsWith('.') || it === '__MACOSX') continue;
+      const fp = path.join(dir, it);
+      let st;
+      try { st = fs.statSync(fp); } catch (e) { continue; }
+      if (st.isDirectory()) findPdfs(fp);
+      else if (it.toLowerCase().endsWith('.pdf')) pdfFiles.push(fp);
+    }
+  }
+  findPdfs(folderPath);
+  if (pdfFiles.length === 0) return '';
+
+  // Ưu tiên file sách giáo khoa / textbook
+  const mainPdf = pdfFiles.find(p => {
+    const n = path.basename(p).normalize('NFC').toLowerCase();
+    return n.includes('giáo khoa') || n.includes('textbook') || n.includes('bh');
+  }) || pdfFiles[0];
+
+  const startPage = Math.max(1, (lessonNumber - 1) * 8 + 4);
+  const endPage = startPage + 9;
+  try {
+    const out = execFileSync('pdftotext', ['-f', String(startPage), '-l', String(endPage), mainPdf, '-'], {
+      encoding: 'utf8',
+      timeout: 8000
+    });
+    return (out || '').slice(0, 6000);
+  } catch (e) {
+    return '';
+  }
+}
+
+async function generateVietnameseLessonWithGemini({
+  hskLevel,
+  courseTitle,
+  sourceBookFolder,
+  lessonNumber,
+  pdfTextSnippet,
+  tbUrl1,
+  wbUrl1
+}) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === 'your_gemini_api_key_here' || apiKey.includes('DIEN_KEY')) {
+    return null;
+  }
+
+  const pad = String(lessonNumber).padStart(2, '0');
+  const prompt = `Bạn là Chuyên gia Biên soạn Giáo trình Tiếng Trung HSK cho HỌC VIÊN NGƯỜI VIỆT NAM tại trung tâm CinaHSK.
+Bối cảnh: Chúng ta đang tạo Bài ${lessonNumber} cho khóa học "${courseTitle}" (Trình độ: ${hskLevel}, Nguồn sách: ${sourceBookFolder}).
+${pdfTextSnippet ? `Dưới đây là nội dung trích xuất từ sách PDF của bài học (lưu ý: nếu sách gốc có tiếng Anh thì BẮT BUỘC DỊCH 100% SANG TIẾNG VIỆT, TUYỆT ĐỐI KHÔNG ĐỂ TIẾNG ANH):\n"""\n${pdfTextSnippet}\n"""` : ''}
+
+YÊU CẦU QUAN TRỌNG NHẤT:
+1. TOÀN BỘ phần giải nghĩa từ vựng (meaning), từ loại (partOfSpeech), mẹo nhớ (mnemonic), dịch câu ví dụ (exampleMeaning), dịch hội thoại, giải thích ngữ pháp (slides), truyện đọc hiểu (readingStory) và câu hỏi kiểm tra (quizzes) BẮT BUỘC PHẢI VIẾT BẰNG TIẾNG VIỆT 100% tự nhiên, thân thiện, vui vẻ, dễ hiểu. TUYỆT ĐỐI KHÔNG DÙNG TIẾNG ANH.
+2. Trả về đúng định dạng JSON theo schema sau:
+{
+  "title": "Tiêu đề chữ Hán của Bài ${lessonNumber} (chuẩn ${hskLevel})",
+  "pinyin": "Phiên âm Pinyin của tiêu đề",
+  "vietnamese": "Nghĩa tiếng Việt của tiêu đề bài học",
+  "funHook": "🐼 Một câu dẫn nhập tiếng Việt thật thú vị, gần gũi tạo hứng thú cho học viên",
+  "vocab": [
+    {
+      "hanzi": "Chữ Hán",
+      "pinyin": "Pinyin",
+      "meaning": "Nghĩa tiếng Việt chuẩn xác",
+      "partOfSpeech": "Danh từ / Động từ / Tính từ / Đại từ...",
+      "radical": "Tên bộ thủ bằng tiếng Việt",
+      "mnemonic": "💡 Mẹo nhớ chiết tự thú vị bằng tiếng Việt giúp nhớ chữ Hán này ngay lập tức",
+      "exampleHanzi": "Câu ví dụ chữ Hán thực tế",
+      "examplePinyin": "Pinyin câu ví dụ",
+      "exampleMeaning": "Nghĩa tiếng Việt của câu ví dụ",
+      "moreExamples": [
+        {"hanzi": "Câu giao tiếp 1", "pinyin": "Pinyin 1", "meaning": "Nghĩa tiếng Việt 1"},
+        {"hanzi": "Câu giao tiếp 2", "pinyin": "Pinyin 2", "meaning": "Nghĩa tiếng Việt 2"}
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "d${lessonNumber}-1",
+      "title": "Bài khóa 1: Tình huống giao tiếp tiếng Việt",
+      "lines": [
+        {"speaker": "A", "hanzi": "Câu thoại chữ Hán A", "pinyin": "Pinyin A", "meaning": "Dịch nghĩa tiếng Việt A"},
+        {"speaker": "B", "hanzi": "Câu thoại chữ Hán B", "pinyin": "Pinyin B", "meaning": "Dịch nghĩa tiếng Việt B"}
+      ]
+    }
+  ],
+  "readingStory": {
+    "title": "📖 Truyện Ngắn Tương Tác: (Tên truyện bằng tiếng Việt)",
+    "levelNote": "${hskLevel} — Chạm vào từng từ chữ Hán để xem nghĩa tiếng Việt & nghe phát âm",
+    "context": "Mô tả bối cảnh câu chuyện bằng tiếng Việt...",
+    "tokens": [
+      {"hz": "Từ chữ Hán 1", "py": "Pinyin 1", "vi": "Nghĩa tiếng Việt 1"},
+      {"hz": "，", "py": "", "vi": ""},
+      {"hz": "Từ chữ Hán 2", "py": "Pinyin 2", "vi": "Nghĩa tiếng Việt 2"}
+    ],
+    "fullTranslation": "Bản dịch tiếng Việt mượt mà của cả đoạn truyện",
+    "question": "Câu hỏi kiểm tra đọc hiểu bằng tiếng Việt?",
+    "options": ["Đáp án tiếng Việt 1 (Đúng)", "Đáp án tiếng Việt 2", "Đáp án tiếng Việt 3"],
+    "correctIndex": 0
+  },
+  "slides": [
+    {
+      "title": "Tiêu đề điểm ngữ pháp bằng tiếng Việt",
+      "tag": "Ngữ pháp ${hskLevel}",
+      "content": "Giải thích công thức ngữ pháp và ví dụ minh họa bằng tiếng Việt rõ ràng",
+      "tip": "Mẹo ghi nhớ nhanh bằng tiếng Việt"
+    }
+  ],
+  "writingChars": [
+    {"char": "1 chữ Hán", "pinyin": "Pinyin", "meaning": "Nghĩa tiếng Việt & số nét", "strokes": 6}
+  ],
+  "sentenceWriting": {
+    "levelTag": "Luyện Viết Câu ${hskLevel}",
+    "prompt": "✍️ Tình huống tiếng Việt yêu cầu học viên viết câu chữ Hán:",
+    "expectedHanzi": "Câu chữ Hán đáp án",
+    "expectedPinyin": "Pinyin đáp án",
+    "hint": "Gợi ý các chữ Hán bằng tiếng Việt"
+  },
+  "quizzes": [
+    {
+      "id": "q${lessonNumber}-1",
+      "type": "listening_choice",
+      "prompt": "Nghe băng ghi âm gốc ${pad}-1.mp3 và chọn câu trả lời đúng:",
+      "options": ["Lựa chọn 1 (Kèm nghĩa tiếng Việt)", "Lựa chọn 2", "Lựa chọn 3", "Lựa chọn 4"],
+      "correctIndex": 0,
+      "explanation": "Giải thích chi tiết bằng tiếng Việt tại sao đáp án này đúng."
+    },
+    {
+      "id": "q${lessonNumber}-2",
+      "type": "sentence_order",
+      "prompt": "Sắp xếp các từ sau thành câu tiếng Trung hoàn chỉnh:",
+      "words": ["Từ 2", "Từ 1", "Từ 3"],
+      "correctOrder": ["Từ 1", "Từ 2", "Từ 3"],
+      "explanation": "Giải thích trật tự ngữ pháp bằng tiếng Việt."
+    }
+  ]
+}`;
+
+  return new Promise((resolve) => {
+    try {
+      const reqData = JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      });
+      const req = https.request({
+        hostname: 'generativelanguage.googleapis.com',
+        path: `/v1beta/models/${encodeURIComponent(process.env.GEMINI_MODEL || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        method: 'POST',
+        timeout: 25000,
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(reqData)
+        }
+      }, (res) => {
+        let raw = '';
+        res.on('data', chunk => raw += chunk);
+        res.on('end', () => {
+          try {
+            const parsed = JSON.parse(raw);
+            const text = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) return resolve(null);
+            const aiLesson = JSON.parse(text);
+            // Gắn URL CDN vào Từ vựng, Hội thoại, Luyện nghe & Quiz
+            aiLesson.vocab = (aiLesson.vocab || []).map(v => ({ ...v, audio: tbUrl1 }));
+            aiLesson.dialogues = (aiLesson.dialogues || []).map(d => ({
+              ...d,
+              audioUrl: tbUrl1,
+              workbookAudioUrl: wbUrl1
+            }));
+            aiLesson.listeningDictation = {
+              prompt: `🎧 Nghe băng ghi âm Bài ${lessonNumber} và bắt đúng các từ vựng xuất hiện:`,
+              audioUrl: tbUrl1,
+              targetWords: (aiLesson.vocab || []).slice(0, 2).map(v => v.hanzi),
+              distractorWords: ['飞机', '苹果']
+            };
+            aiLesson.quizzes = (aiLesson.quizzes || []).map((q, idx) => ({
+              ...q,
+              audioUrl: idx === 0 ? tbUrl1 : q.audioUrl
+            }));
+            resolve(aiLesson);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      });
+      req.on('error', () => resolve(null));
+      req.write(reqData);
+      req.end();
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+// Kho bài giảng chuẩn HSK 2 hoàn toàn bằng Tiếng Việt (Dùng khi tạo khóa HSK 2 mà chưa điền Gemini Key hoặc PDF là bản scan)
+const HSK2_VIETNAMESE_CURRICULUM = {
+  1: { title: "九月去北京旅游最好", pinyin: "Jiǔyuè qù Běijīng lǚyóu zuì hǎo", vietnamese: "Tháng 9 đi Bắc Kinh du lịch là tuyệt nhất", vocab: [{ hanzi: "旅游", pinyin: "lǚyóu", meaning: "Du lịch", partOfSpeech: "Động từ", radical: "方 (Phương)", mnemonic: "💡 Mẹo nhớ: Đi nhiều phương hướng (方) cùng bạn bè để khám phá chính là DU LỊCH (旅游)!", exampleHanzi: "九月去北京旅游最好。", examplePinyin: "Jiǔyuè qù Běijīng lǚyóu zuì hǎo.", exampleMeaning: "Tháng 9 đi Bắc Kinh du lịch là tốt nhất." }, { hanzi: "觉得", pinyin: "juéde", meaning: "Cảm thấy, cho rằng", partOfSpeech: "Động từ", radical: "见 (Kiến)", mnemonic: "💡 Mẹo nhớ: Nhìn thấy (见) và thu nhận được (得) trong lòng -> CẢM THẤY (觉得)!", exampleHanzi: "你觉得在哪儿踢足球最好？", examplePinyin: "Nǐ juéde zài nǎr tī zúqiú zuì hǎo?", exampleMeaning: "Bạn cảm thấy đá bóng ở đâu là tốt nhất?" }, { hanzi: "最", pinyin: "zuì", meaning: "Nhất (so sánh bậc nhất)", partOfSpeech: "Phó từ", radical: "日 (Nhật)", mnemonic: "💡 Mẹo nhớ: Đặt trước tính từ để chỉ mức độ cao NHẤT (最好 = tốt nhất, 最喜欢 = thích nhất)!", exampleHanzi: "我最喜欢吃中国菜。", examplePinyin: "Wǒ zuì xǐhuan chī Zhōngguó cài.", exampleMeaning: "Tôi thích ăn món Trung Quốc nhất." }] },
+  2: { title: "我每天六点起床", pinyin: "Wǒ měitiān liù diǎn qǐchuáng", vietnamese: "Tôi mỗi ngày đều thức dậy lúc 6 giờ", vocab: [{ hanzi: "起床", pinyin: "qǐchuáng", meaning: "Thức dậy, rời giường", partOfSpeech: "Động từ ly hợp", radical: "走 / 广", mnemonic: "💡 Mẹo nhớ: 起 (dậy) + 床 (cái giường) = Rời khỏi giường (THỨC DẬY)!", exampleHanzi: "我每天早上六点起床。", examplePinyin: "Wǒ měitiān zǎoshang liù diǎn qǐchuáng.", exampleMeaning: "Mỗi sáng tôi đều thức dậy lúc 6 giờ." }, { hanzi: "跑步", pinyin: "pǎobù", meaning: "Chạy bộ", partOfSpeech: "Động từ", radical: "足 (Túc - bàn chân)", mnemonic: "💡 Mẹo nhớ: Có bộ Túc (足 - bàn chân) bước nhanh từng bước (步) -> CHẠY BỘ (跑步)!", exampleHanzi: "爸爸喜欢早上跑步。", examplePinyin: "Bàba xǐhuan zǎoshang pǎobù.", exampleMeaning: "Bố thích chạy bộ vào buổi sáng." }] },
+  3: { title: "左边那个红色的是我的", pinyin: "Zuǒbian nàge hóngsè de shì wǒ de", vietnamese: "Cái màu đỏ ở bên trái kia là của tôi", vocab: [{ hanzi: "左边", pinyin: "zuǒbian", meaning: "Bên trái", partOfSpeech: "Phương vị từ", radical: "工 (Công)", mnemonic: "💡 Mẹo nhớ: Chữ 左 (Trái) có chữ Công 工 ở dưới, chữ 右 (Phải) có chữ Khẩu 口 ở dưới!", exampleHanzi: "左边那个杯子是我的。", examplePinyin: "Zuǒbian nàge bēizi shì wǒ de.", exampleMeaning: "Chiếc cốc ở bên trái kia là của tôi." }, { hanzi: "红色", pinyin: "hóngsè", meaning: "Màu đỏ", partOfSpeech: "Danh từ", radical: "纟(Mịch)", mnemonic: "💡 Mẹo nhớ: Màu sắc may mắn truyền thống của Á Đông — MÀU ĐỎ (红色)!", exampleHanzi: "她最喜欢红色的衣服。", examplePinyin: "Tā zuì xǐhuan hóngsè de yīfu.", exampleMeaning: "Cô ấy thích nhất là quần áo màu đỏ." }] },
+  4: { title: "这个工作是他帮我介绍的", pinyin: "Zhège gōngzuò shì tā bāng wǒ jièshào de", vietnamese: "Công việc này là do anh ấy giúp tôi giới thiệu", vocab: [{ hanzi: "介绍", pinyin: "jièshào", meaning: "Giới thiệu", partOfSpeech: "Động từ", radical: "人 / 纟", mnemonic: "💡 Mẹo nhớ: Người đứng giữa (介) nối sợi tơ (绍) kết nối 2 người với nhau -> GIỚI THIỆU (介绍)!", exampleHanzi: "我来介绍一下儿我的朋友。", examplePinyin: "Wǒ lái jièshào yíxiàr wǒ de péngyou.", exampleMeaning: "Để tôi giới thiệu một chút về người bạn của tôi." }, { hanzi: "帮", pinyin: "bāng", meaning: "Giúp, giúp đỡ", partOfSpeech: "Động từ", radical: "巾 (Cân)", mnemonic: "💡 Mẹo nhớ: Đưa tay hỗ trợ bạn bè lúc khó khăn -> GIÚP ĐỠ (帮)!", exampleHanzi: "谢谢你帮我！", examplePinyin: "Xièxie nǐ bāng wǒ!", exampleMeaning: "Cảm ơn bạn đã giúp tôi!" }] },
+  5: { title: "就买这件吧", pinyin: "Jiù mǎi zhè jiàn ba", vietnamese: "Cứ mua bộ quần áo này đi nhé", vocab: [{ hanzi: "件", pinyin: "jiàn", meaning: "Chiếc, bộ (lượng từ cho quần áo, sự việc)", partOfSpeech: "Lượng từ", radical: "亻(Nhân đứng)", mnemonic: "💡 Mẹo nhớ: Người 亻dắt trâu 牛 -> Mỗi bộ quần áo mặc trên người dùng lượng từ 件!", exampleHanzi: "这件衣服真好看。", examplePinyin: "Zhè jiàn yīfu zhēn hǎokàn.", exampleMeaning: "Bộ quần áo này đẹp thật đấy." }, { hanzi: "便宜", pinyin: "piányi", meaning: "Rẻ (giá cả)", partOfSpeech: "Tính từ", radical: "亻/ 宀", mnemonic: "💡 Mẹo nhớ: Mua được món đồ vừa tiện lợi (便) vừa thích hợp (宜) với túi tiền -> RẺ (便宜)!", exampleHanzi: "这件衣服很便宜。", examplePinyin: "Zhè jiàn yīfu hěn piányi.", exampleMeaning: "Bộ quần áo này rất rẻ." }] }
+};
 // Tự động quét, đẩy file MP3 (Giáo trình + Bài tập) & Ảnh trong thư mục /books/<sourceBookFolder> của từng Bài học (hoặc toàn bộ khóa) lên Cloudflare R2 CDN và trả về Map URL CDN
 async function uploadLessonMediaFromBookToR2(sourceBookFolder, lessonNumber = null) {
   const settings = fs.existsSync(SETTINGS_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) : {};
@@ -1131,20 +1344,22 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
         : Array.from({ length: 15 }, (_, i) => i + 1);
 
       const hsk1Template = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8')).courses[0];
+      const isHsk2Preview = String(hskLevel || '').toUpperCase().includes('HSK 2');
       const proposedLessons = detectedLessonNumbers.map((num) => {
-        const ref = hsk1Template.lessons.find(l => l.lessonNumber === num);
+        const refH2 = isHsk2Preview ? HSK2_VIETNAMESE_CURRICULUM[num] : null;
+        const ref = refH2 || hsk1Template.lessons.find(l => l.lessonNumber === num);
         const pad = String(num).padStart(2, '0');
         return {
           lessonNumber: num,
           title: ref ? ref.title : `第${num}课`,
           pinyin: ref ? ref.pinyin : `Dì ${num} kè`,
           vietnamese: ref ? ref.vietnamese : `Bài học số ${num} (${courseTitle || hskLevel})`,
-          pdfPages: ref ? ref.pdfPages : `SGK Tr.${num * 8 - 4}-${num * 8 + 3}`,
-          audioFiles: `${pad}-1.mp3 .. ${pad}-4.mp3`,
+          pdfPages: ref && ref.pdfPages ? ref.pdfPages : `SGK Tr.${num * 8 - 4}-${num * 8 + 3}`,
+          audioFiles: `${pad}-1.mp3 .. ${pad}-4.mp3 (Tự động đẩy lên CDN)`,
           sessionsCount: num === 16 ? 1 : 3,
           skillsIncluded: num === 16
-            ? 'Đề thi tổng kết (Nghe 20 câu + Đọc hiểu 20 câu)'
-            : '6 Bước: Từ vựng & Mẹo nhớ • Luyện nghe 0.75x • Truyện đọc hiểu • Video • Tập viết nét & câu • Quiz'
+            ? 'Đề thi tổng kết (100% Giải thích Tiếng Việt: Nghe 20 câu + Đọc hiểu 20 câu)'
+            : '6 Bước (100% Tiếng Việt): Từ vựng & Mẹo nhớ • Luyện nghe 0.75x • Truyện đọc hiểu • Video • Tập viết • Quiz'
         };
       });
 
@@ -1214,8 +1429,122 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
       const tbUrl1 = r2Media.uploadedUrls.textbookAudios[0] || `https://cdn.cinahsk.edu.vn/media/hsk1/textbook/${pad}-1.mp3`;
       const wbUrl1 = r2Media.uploadedUrls.workbookAudios[0] || `https://cdn.cinahsk.edu.vn/media/hsk1/workbook/${pad}-1.mp3`;
 
+      // 1. Thử trích xuất PDF và gọi Gemini AI với lệnh ép buộc 100% Giải nghĩa Tiếng Việt
+      const pdfSnippet = extractTextFromBookPdfForLesson(sourceBookFolder, num);
+      const geminiViLesson = await generateVietnameseLessonWithGemini({
+        hskLevel,
+        courseTitle,
+        sourceBookFolder,
+        lessonNumber: num,
+        pdfTextSnippet: pdfSnippet,
+        tbUrl1,
+        wbUrl1
+      });
+
       let generatedLesson;
-      if (refLesson) {
+      if (geminiViLesson && geminiViLesson.title && Array.isArray(geminiViLesson.vocab) && geminiViLesson.vocab.length > 0) {
+        generatedLesson = {
+          id: `${targetCourse.id}-lesson-${num}`,
+          lessonNumber: num,
+          pdfPages: `SGK Tr.${num * 8 - 4}-${num * 8 + 3}`,
+          sessionsCount: num === 16 ? 1 : 3,
+          teacherVideoUrl: teacherVideoUrl || '',
+          teacherNotes: '',
+          xpReward: 150,
+          status: 'published',
+          ...geminiViLesson
+        };
+      } else if (String(hskLevel).toUpperCase().includes('HSK 2') && HSK2_VIETNAMESE_CURRICULUM[num]) {
+        const h2 = HSK2_VIETNAMESE_CURRICULUM[num];
+        const v0 = h2.vocab[0];
+        generatedLesson = {
+          id: `${targetCourse.id}-lesson-${num}`,
+          lessonNumber: num,
+          title: h2.title,
+          pinyin: h2.pinyin,
+          vietnamese: h2.vietnamese,
+          funHook: `🐼 Giao tiếp thực tế HSK 2 — Bài ${num}: ${h2.vietnamese}!`,
+          pdfPages: `SGK HSK 2 Tr.${num * 8 - 4}-${num * 8 + 3}`,
+          sessionsCount: 3,
+          teacherVideoUrl: teacherVideoUrl || '',
+          xpReward: 160,
+          status: 'published',
+          vocab: h2.vocab.map(v => ({
+            ...v,
+            moreExamples: [
+              { hanzi: v.exampleHanzi, pinyin: v.examplePinyin, meaning: v.exampleMeaning }
+            ],
+            audio: tbUrl1
+          })),
+          dialogues: [
+            {
+              id: `d-${targetCourse.id}-${num}`,
+              title: `Bài khóa 1: ${h2.vietnamese}`,
+              audioUrl: tbUrl1,
+              workbookAudioUrl: wbUrl1,
+              lines: h2.vocab.map((v, idx) => ({
+                speaker: idx % 2 === 0 ? 'A' : 'B',
+                hanzi: v.exampleHanzi,
+                pinyin: v.examplePinyin,
+                meaning: v.exampleMeaning
+              }))
+            }
+          ],
+          readingStory: {
+            title: `📖 Truyện Ngắn Tương Tác HSK 2: ${h2.vietnamese}`,
+            levelNote: `HSK 2 — Chạm vào từng từ chữ Hán để xem nghĩa tiếng Việt & nghe phát âm`,
+            context: `Đọc đoạn hội thoại xoay quanh chủ đề "${h2.vietnamese}" và trả lời câu hỏi đọc hiểu:`,
+            tokens: h2.vocab.map(v => ({ hz: v.hanzi, py: v.pinyin, vi: v.meaning })),
+            fullTranslation: h2.vocab.map(v => v.exampleMeaning).join(' — '),
+            question: `Trong bài học trên, từ 「${v0.hanzi}」 (${v0.pinyin}) có nghĩa tiếng Việt là gì?`,
+            options: [v0.meaning, 'Đi máy bay', 'Bệnh viện'],
+            correctIndex: 0
+          },
+          listeningDictation: {
+            prompt: `🎧 Nghe băng ghi âm Bài ${num} và bắt đúng các từ vựng xuất hiện:`,
+            audioUrl: tbUrl1,
+            targetWords: h2.vocab.map(v => v.hanzi),
+            distractorWords: ['飞机', '苹果']
+          },
+          slides: [
+            {
+              title: `Ngữ pháp trọng tâm Bài ${num}: ${h2.title}`,
+              tag: 'Ngữ pháp HSK 2',
+              content: `Mẫu câu giao tiếp cốt lõi: **${h2.title}** (${h2.pinyin}) — Nghĩa là: *${h2.vietnamese}*.`,
+              tip: v0.mnemonic
+            }
+          ],
+          writingChars: Array.from(v0.hanzi).map(ch => ({
+            char: ch,
+            pinyin: v0.pinyin,
+            meaning: `${v0.meaning} (Chữ Hán trọng tâm)`,
+            strokes: 7
+          })),
+          sentenceWriting: {
+            levelTag: 'Luyện Viết Câu HSK 2',
+            prompt: `✍️ Hãy viết từ/cụm từ chữ Hán mang nghĩa "${v0.meaning}":`,
+            expectedHanzi: v0.hanzi,
+            expectedPinyin: v0.pinyin,
+            hint: `Gợi ý Pinyin: ${v0.pinyin}`
+          },
+          quizzes: [
+            {
+              id: `q-${targetCourse.id}-${num}`,
+              type: 'listening_choice',
+              prompt: `Nghe băng ghi âm gốc ${pad}-1.mp3 và chọn câu đúng với chủ đề "${h2.vietnamese}":`,
+              audioUrl: tbUrl1,
+              options: [
+                `${h2.title} (${h2.vietnamese})`,
+                '你好！(Xin chào!)',
+                '谢谢你！(Cảm ơn bạn!)',
+                '对不起！(Xin lỗi!)'
+              ],
+              correctIndex: 0,
+              explanation: `Câu chủ đề của Bài ${num} là: ${h2.title} (${h2.vietnamese}).`
+            }
+          ]
+        };
+      } else if (refLesson) {
         // Chuyển đổi mọi đường dẫn /media/... còn sót trong bài mẫu sang URL tuyệt đối trên Cloudflare R2 CDN
         const clonedStr = JSON.stringify(refLesson).replace(/"\/media\/hsk1\//g, `"${r2Media.publicCdn}/media/hsk1/`);
         generatedLesson = {
