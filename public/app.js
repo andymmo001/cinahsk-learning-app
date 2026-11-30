@@ -199,26 +199,43 @@ function renderHskLevelSelector() {
   const grid = document.getElementById('hsk-level-cards-grid');
   if (!grid) return;
 
-  grid.innerHTML = appState.levelCatalog.map(item => {
-    const isCurrent = (appState.activeCourse && appState.activeCourse.id === item.id) ||
-                      (appState.progress.selectedLevel === item.level && item.id === 'hsk1');
-    const isReady = item.status === 'active';
+  // Nhóm các khóa học theo Trình độ (1 trình độ như HSK 2 có thể có nhiều khóa học khác nhau)
+  const grouped = {};
+  for (const item of appState.levelCatalog) {
+    const lv = item.level || 'HSK 1';
+    if (!grouped[lv]) grouped[lv] = [];
+    grouped[lv].push(item);
+  }
+
+  grid.innerHTML = Object.entries(grouped).map(([levelName, coursesInLevel]) => {
+    const activeCourses = coursesInLevel.filter(c => c.status === 'active');
+    const isCurrentLevel = (appState.progress.selectedLevel === levelName) ||
+                           coursesInLevel.some(c => appState.activeCourse && appState.activeCourse.id === c.id);
 
     return `
-      <div class="hsk-level-card ${isCurrent ? 'active' : ''}" onclick="chooseHskLevel('${item.id}', '${item.level}')">
+      <div class="hsk-level-card ${isCurrentLevel ? 'active' : ''}">
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="seal-tag">${item.level}</span>
-            ${isReady
-              ? `<span class="badge-cinnabar">Đang mở</span>`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="seal-tag">${levelName}</span>
+            ${activeCourses.length > 0
+              ? `<span class="badge-cinnabar">${activeCourses.length} Khóa học</span>`
               : `<span class="badge-ink">Sắp mở</span>`
             }
           </div>
-          <div class="hsk-level-card-title">${item.title}</div>
-          <p style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;">${item.description}</p>
-        </div>
-        <div style="font-size:12px;font-weight:700;color:var(--wood-gold);border-top:1px dashed var(--paper-border);padding-top:6px;">
-          ${item.lessonsCount} Bài • ${item.sessionsCount} Buổi • ${item.vocabCount} Từ
+          ${coursesInLevel.map(item => {
+            const isSelectedCourse = appState.activeCourse && appState.activeCourse.id === item.id;
+            return `
+              <div style="padding:8px 10px;margin-top:6px;border-radius:8px;background:${isSelectedCourse ? '#fef2f2' : 'var(--paper-card)'};border:1px solid ${isSelectedCourse ? 'var(--cinnabar)' : 'var(--paper-border)'};cursor:pointer;"
+                   onclick="chooseHskLevel('${item.id}', '${item.level}')">
+                <div style="font-weight:700;font-size:14px;color:var(--ink-black);">
+                  ${isSelectedCourse ? '▶ ' : '📘 '}${item.title}
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">
+                  ${item.lessonsCount} Bài • ${item.sessionsCount} Buổi • ${item.vocabCount} Từ
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
       </div>
     `;

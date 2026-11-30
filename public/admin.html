@@ -227,25 +227,16 @@
               <select id="create-course-book-source" class="form-control"></select>
             </div>
             <div class="form-group">
-              <label>Cấp độ khóa học:</label>
-              <select id="create-course-level" class="form-control">
-                <option value="HSK 1">HSK 1</option>
-                <option value="HSK 2">HSK 2</option>
-                <option value="HSK 3">HSK 3</option>
-                <option value="HSK 4">HSK 4</option>
-                <option value="HSK 5">HSK 5</option>
-                <option value="HSK 6">HSK 6</option>
-                <option value="Bộ Đề Thi HSK">Bộ Đề Thi Kiểm Tra Trình Độ</option>
-                <option value="Giáo Trình Riêng">Giáo Trình Tự Biên Soạn</option>
-              </select>
+              <label>Phân loại Nhóm Trình Độ (1 trình độ có thể chứa nhiều khóa học khác nhau):</label>
+              <select id="create-course-level" class="form-control"></select>
             </div>
             <div class="form-group">
               <label>Tên Khóa Học:</label>
-              <input type="text" id="create-course-title" class="form-control" placeholder="Nhập tên khóa học..." />
+              <input type="text" id="create-course-title" class="form-control" placeholder="VD: HSK 2 Giao Tiếp Cấp Tốc / HSK 2 Bộ Đề Luyện Thi..." />
             </div>
             <div class="form-group">
               <label>Link Video Giáo Viên (Tùy chọn):</label>
-              <input type="url" id="create-course-video" class="form-control" placeholder="https://cdn.cinahsk.com/video.mp4" />
+              <input type="url" id="create-course-video" class="form-control" placeholder="https://cdn.cinahsk.edu.vn/video.mp4" />
             </div>
 
             <!-- BƯỚC 2A: NÚT PHÂN TÍCH & MÔ TẢ CẤU TRÚC KHÓA HỌC ĐỂ DUYỆT TRƯỚC -->
@@ -291,15 +282,84 @@
             <div id="create-course-log" class="ai-log-box hidden"></div>
           </div>
         </div>
+
+        <!-- PHẦN MỚI: QUẢN LÝ PHÂN LOẠI NHÓM TRÌNH ĐỘ (HSK 1-6) & DANH SÁCH KHÓA HỌC TRONG TỪNG TRÌNH ĐỘ -->
+        <div class="admin-grid" style="margin-top:22px;">
+          <!-- Cột Trái: Quản lý Nhóm Trình Độ (Tạo mới / Sửa / Xóa Nhóm Trình Độ) -->
+          <div class="paper-card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <span class="seal-tag">PHÂN LOẠI CẤP ĐỘ</span>
+                <h3>🗂️ Quản Lý Nhóm Trình Độ (HSK 1 – HSK 6 & Tự Chọn)</h3>
+              </div>
+              <span class="badge-ink">Multi-Course per Level</span>
+            </div>
+
+            <div id="level-groups-manager-list" style="margin-bottom:14px;max-height:260px;overflow-y:auto;"></div>
+
+            <div style="border-top:1px dashed var(--paper-border-strong);padding-top:12px;">
+              <h4 style="font-size:14px;margin-bottom:8px;">➕ Thêm / Cập Nhật Nhóm Trình Độ:</h4>
+              <input type="hidden" id="lg-edit-id" value="" />
+              <div class="ve-grid-2" style="margin-bottom:8px;">
+                <div>
+                  <label style="font-size:12px;font-weight:700;">Tên Nhóm Trình Độ (VD: HSK 2):</label>
+                  <input type="text" id="lg-edit-name" class="form-control" placeholder="VD: HSK 2 / HSK Giao Tiếp" />
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:700;">Danh hiệu / Nhãn hiển thị:</label>
+                  <input type="text" id="lg-edit-badge" class="form-control" placeholder="VD: Sơ Cấp 2" />
+                </div>
+              </div>
+              <div class="ve-grid-2" style="margin-bottom:10px;">
+                <div>
+                  <label style="font-size:12px;font-weight:700;">Mô tả ngắn:</label>
+                  <input type="text" id="lg-edit-desc" class="form-control" placeholder="Mô tả nhóm trình độ..." />
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:700;">Tốc độ âm thanh mặc định:</label>
+                  <select id="lg-edit-speed" class="form-control">
+                    <option value="0.6">0.60x (Chậm kỹ)</option>
+                    <option value="0.75">0.75x (HSK 1-2)</option>
+                    <option value="0.85" selected>0.85x (HSK 3-4)</option>
+                    <option value="1">1.00x (Bản xứ)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-bamboo" style="flex:1;" onclick="saveLevelGroupItem()">
+                  💾 Lưu Nhóm Trình Độ
+                </button>
+                <button type="button" class="btn btn-outline-ink" onclick="resetLevelGroupForm()">
+                  Làm mới
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Quản lý Các Khóa Học Đã Tạo (Nhóm theo Trình độ - Cho phép Sửa tên, Đổi trình độ, Xóa khóa học) -->
+          <div class="paper-card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <span class="seal-tag">QUẢN TRỊ KHÓA HỌC</span>
+                <h3>📚 Danh Sách Khóa Học Theo Trình Độ (Sửa / Đổi Nhóm / Xóa)</h3>
+              </div>
+              <span class="badge-cinnabar" id="total-courses-badge">1 Khóa học</span>
+            </div>
+            <div id="courses-grouped-by-level-list" style="max-height:420px;overflow-y:auto;"></div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 3: TRÌNH BIÊN TẬP BÀI HỌC TRỰC QUAN 100% CHO GIÁO VIÊN (KHÔNG DÙNG CODE JSON) -->
       <section id="admin-tab-editor" class="stage-panel">
         <div class="editor-top-bar">
           <div class="form-group" style="flex:1;margin-bottom:0;">
-            <label>Chọn Bài Học cần Xem lại & Chỉnh sửa:</label>
+            <label>Chọn Khóa Học & Bài Học cần Xem lại / Chỉnh sửa / Xóa:</label>
             <select id="editor-lesson-select" class="form-control" onchange="loadLessonIntoEditor()"></select>
           </div>
+          <button type="button" class="btn btn-outline-ink" style="color:var(--cinnabar);border-color:var(--cinnabar);" onclick="deleteCurrentEditingLesson()">
+            🗑️ Xóa Bài Học Này
+          </button>
           <button class="btn btn-cinnabar" onclick="saveEditedLesson()">
             💾 Lưu Toàn Bộ Chỉnh Sửa & Xuất Bản
           </button>
@@ -443,24 +503,29 @@
               <input type="text" id="r2-bucket-name" class="form-control" value="hsk-learning-storage" />
             </div>
             <div class="form-group">
-              <label>Cloudflare R2 Public CDN Domain:</label>
-              <input type="url" id="r2-cdn-url" class="form-control" value="https://cdn.cinahsk.com" />
+              <label>Cloudflare R2 Public CDN Domain (VD: <code>https://cdn.cinahsk.edu.vn</code> hoặc <code>https://cnd.cinahsk.edu.vn</code>):</label>
+              <input type="url" id="r2-cdn-url" class="form-control" value="https://cdn.cinahsk.edu.vn" />
             </div>
           </div>
           <div>
             <div class="form-group">
-              <label>Website WordPress nhận đồng bộ:</label>
-              <input type="url" id="admin-wp-url" class="form-control" value="http://cinahsk.local" />
+              <label>Website WordPress chính thức nhận đồng bộ:</label>
+              <input type="url" id="admin-wp-url" class="form-control" value="https://cinahsk.edu.vn" />
             </div>
             <div class="form-group">
-              <label>Shortcode nhúng trên WordPress:</label>
+              <label>Shortcode nhúng trên WordPress (<code>https://cinahsk.edu.vn/hoc-truc-tuyen/</code>):</label>
               <input type="text" class="form-control code-textarea" value='[hsk_academy_portal course="hsk1" require_login="true"]' readonly />
             </div>
           </div>
         </div>
-        <button class="btn btn-bamboo btn-block" onclick="syncToWordPress()">
-          ☁️ Lưu Cấu Hình & Đồng Bộ Sang WordPress
-        </button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-bamboo" style="flex:1;" onclick="syncToWordPress()">
+            ☁️ Lưu Cấu Hình & Đồng Bộ Sang WordPress (cinahsk.edu.vn)
+          </button>
+          <button class="btn btn-cinnabar" style="flex:1;" onclick="testCloudflareR2LiveUpload()">
+            🚀 Kiểm Tra & Đẩy Dữ Liệu Khóa Học Lên Cloudflare R2 Ngay
+          </button>
+        </div>
         <div id="wp-sync-status" class="ai-log-box hidden"></div>
       </section>
     </div>

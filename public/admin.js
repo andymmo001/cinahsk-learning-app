@@ -5,6 +5,7 @@
 let adminState = {
   adminToken: sessionStorage.getItem('hsk_super_admin_session') || null,
   students: [],
+  levelGroups: [],
   courses: [],
   booksPackages: [],
   syncSettings: {},
@@ -96,6 +97,7 @@ async function loadAdminOverview() {
     document.getElementById('admin-topbar-actions').classList.remove('hidden');
 
     adminState.students = data.students || [];
+    adminState.levelGroups = data.levelGroups || [];
     adminState.courses = data.courses || [];
     adminState.booksPackages = data.booksPackages || [];
     adminState.syncSettings = data.syncSettings || {};
@@ -105,8 +107,18 @@ async function loadAdminOverview() {
     document.getElementById('kpi-total-courses').textContent = data.stats.totalCourses;
     document.getElementById('kpi-total-books').textContent = data.stats.totalBooksFolders;
 
+    if (adminState.syncSettings.wpSiteUrl) {
+      const wpInp = document.getElementById('admin-wp-url');
+      if (wpInp) wpInp.value = adminState.syncSettings.wpSiteUrl;
+    }
+    if (adminState.syncSettings.r2Config?.publicCdnUrl) {
+      const cdnInp = document.getElementById('r2-cdn-url');
+      if (cdnInp) cdnInp.value = adminState.syncSettings.r2Config.publicCdnUrl;
+    }
+
     renderStudentsTable();
     renderBooksAndCourseCreator();
+    renderLevelGroupsAndCoursesManager();
     renderEditorSelector();
   } catch (e) {
     console.error(e);
@@ -281,6 +293,249 @@ function renderBooksAndCourseCreator() {
     bookSelect.innerHTML = adminState.booksPackages.map(pkg =>
       `<option value="${escAttr(pkg.folderName)}">/books/${escAttr(pkg.folderName)} (${pkg.pdfCount} PDF, ${pkg.mp3Count} MP3)</option>`
     ).join('');
+  }
+
+  // Đổ danh sách Nhóm Trình Độ vào ô chọn khi tạo khóa học mới
+  const levelSelect = document.getElementById('create-course-level');
+  if (levelSelect && adminState.levelGroups.length > 0) {
+    levelSelect.innerHTML = adminState.levelGroups.map(g =>
+      `<option value="${escAttr(g.name)}">${escAttr(g.name)} — ${escAttr(g.badge)}</option>`
+    ).join('');
+  }
+}
+
+// ============================================================================
+// QUẢN LÝ PHÂN LOẠI NHÓM TRÌNH ĐỘ (LEVEL GROUPS) & DANH SÁCH KHÓA HỌC THEO TRÌNH ĐỘ
+// ============================================================================
+function renderLevelGroupsAndCoursesManager() {
+  const lgListEl = document.getElementById('level-groups-manager-list');
+  const coursesGroupedEl = document.getElementById('courses-grouped-by-level-list');
+  const badgeEl = document.getElementById('total-courses-badge');
+
+  if (badgeEl) {
+    badgeEl.textContent = `${adminState.courses.length} Khóa học • ${adminState.levelGroups.length} Nhóm trình độ`;
+  }
+
+  // 1. Vẽ danh sách các Nhóm Trình Độ
+  if (lgListEl) {
+    lgListEl.innerHTML = adminState.levelGroups.map(g => {
+      const countInGroup = adminState.courses.filter(c => (c.level || '').toUpperCase() === g.name.toUpperCase()).length;
+      return `
+        <div class="book-folder-card" style="padding:10px 12px;">
+          <div class="book-folder-top">
+            <div>
+              <strong style="color:var(--cinnabar);">${escAttr(g.name)}</strong>
+              <span class="badge-ink" style="margin-left:6px;">${escAttr(g.badge)}</span>
+              <span class="badge-cinnabar" style="margin-left:4px;">${countInGroup} khóa học</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline-ink btn-sm" onclick="editLevelGroupItem('${escAttr(g.id)}')">✏️ Sửa</button>
+              <button type="button" class="btn btn-outline-ink btn-sm" style="color:var(--cinnabar);" onclick="deleteLevelGroupItem('${escAttr(g.id)}')">🗑️ Xóa</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">
+            ${escAttr(g.description)} (Tốc độ âm thanh: ${g.recommendedSpeed || 0.85}x)
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 2. Vẽ danh sách các Khóa Học được gom theo từng Nhóm Trình Độ (1 trình độ có thể có nhiều khóa học)
+  if (coursesGroupedEl) {
+    const levelOptionsHtml = adminState.levelGroups.map(g =>
+      `<option value="${escAttr(g.name)}">${escAttr(g.name)}</option>`
+    ).join('');
+
+    coursesGroupedEl.innerHTML = adminState.courses.map((c, idx) => {
+      const lessonsCount = (c.lessons || []).length;
+      return `
+        <div class="ve-item-card" style="margin-bottom:12px;padding:14px;">
+          <div class="ve-item-header" style="margin-bottom:8px;">
+            <div>
+              <span class="seal-tag">${escAttr(c.level || 'HSK 1')}</span>
+              <strong style="font-size:15px;margin-left:6px;">${escAttr(c.title)}</strong>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline-ink btn-sm" onclick="openCourseInVisualEditor('${escAttr(c.id)}')">
+                ✍️ Biên tập ${lessonsCount} bài
+              </button>
+              <button type="button" class="btn btn-cinnabar btn-sm" onclick="deleteEntireCourse('${escAttr(c.id)}', '${escAttr(c.title)}')">
+                🗑️ Xóa khóa học
+              </button>
+            </div>
+          </div>
+
+          <div class="ve-grid-3" style="align-items:end;">
+            <div>
+              <label style="font-size:11.5px;font-weight:700;">Tên khóa học:</label>
+              <input type="text" id="course-title-inp-${idx}" class="form-control" value="${escAttr(c.title)}" />
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:700;">Thuộc Nhóm Trình Độ:</label>
+              <select id="course-level-sel-${idx}" class="form-control">
+                ${levelOptionsHtml}
+                ${!adminState.levelGroups.some(g => g.name === c.level) ? `<option value="${escAttr(c.level)}" selected>${escAttr(c.level)}</option>` : ''}
+              </select>
+            </div>
+            <div>
+              <button type="button" class="btn btn-bamboo btn-block" onclick="saveCourseMetadata('${escAttr(c.id)}', ${idx})">
+                💾 Lưu Đổi Tên / Đổi Trình Độ
+              </button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-top:6px;">
+            Nguồn: <code>/books/${escAttr(c.sourceFolder || 'HSK1')}</code> • Số lượng: <strong>${lessonsCount} bài học</strong>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Đặt đúng giá trị select cho từng khóa học
+    adminState.courses.forEach((c, idx) => {
+      const sel = document.getElementById(`course-level-sel-${idx}`);
+      if (sel && c.level) sel.value = c.level;
+    });
+  }
+}
+
+function editLevelGroupItem(id) {
+  const g = adminState.levelGroups.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('lg-edit-id').value = g.id;
+  document.getElementById('lg-edit-name').value = g.name;
+  document.getElementById('lg-edit-badge').value = g.badge || '';
+  document.getElementById('lg-edit-desc').value = g.description || '';
+  document.getElementById('lg-edit-speed').value = String(g.recommendedSpeed || 0.85);
+}
+
+function resetLevelGroupForm() {
+  document.getElementById('lg-edit-id').value = '';
+  document.getElementById('lg-edit-name').value = '';
+  document.getElementById('lg-edit-badge').value = '';
+  document.getElementById('lg-edit-desc').value = '';
+  document.getElementById('lg-edit-speed').value = '0.85';
+}
+
+async function saveLevelGroupItem() {
+  const id = document.getElementById('lg-edit-id').value.trim();
+  const name = document.getElementById('lg-edit-name').value.trim();
+  const badge = document.getElementById('lg-edit-badge').value.trim();
+  const description = document.getElementById('lg-edit-desc').value.trim();
+  const recommendedSpeed = Number(document.getElementById('lg-edit-speed').value || 0.85);
+
+  if (!name) {
+    alert('Vui lòng nhập tên Nhóm trình độ (VD: HSK 2, HSK 2 Giao Tiếp...)');
+    return;
+  }
+
+  const res = await fetch('/api/admin/level-groups/save', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': adminState.adminToken
+    },
+    body: JSON.stringify({ id, name, badge, description, recommendedSpeed })
+  });
+  const data = await res.json();
+  if (data.success) {
+    adminState.levelGroups = data.levelGroups;
+    resetLevelGroupForm();
+    renderBooksAndCourseCreator();
+    renderLevelGroupsAndCoursesManager();
+  } else {
+    alert(data.error || 'Lỗi khi lưu nhóm trình độ');
+  }
+}
+
+async function deleteLevelGroupItem(id) {
+  if (!confirm('Xóa nhóm trình độ này? (Các khóa học bên trong vẫn được giữ nguyên)')) return;
+  const res = await fetch('/api/admin/level-groups/delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': adminState.adminToken
+    },
+    body: JSON.stringify({ id })
+  });
+  const data = await res.json();
+  if (data.success) {
+    adminState.levelGroups = data.levelGroups;
+    renderBooksAndCourseCreator();
+    renderLevelGroupsAndCoursesManager();
+  }
+}
+
+async function saveCourseMetadata(courseId, idx) {
+  const title = document.getElementById(`course-title-inp-${idx}`).value.trim();
+  const level = document.getElementById(`course-level-sel-${idx}`).value;
+
+  const res = await fetch('/api/admin/courses/update', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': adminState.adminToken
+    },
+    body: JSON.stringify({ courseId, title, level, badge: level })
+  });
+  const data = await res.json();
+  if (data.success) {
+    await loadAdminOverview();
+    alert(`✅ Đã cập nhật khóa học "${title}" vào nhóm trình độ [${level}]!`);
+  } else {
+    alert(data.error || 'Lỗi cập nhật khóa học');
+  }
+}
+
+async function deleteEntireCourse(courseId, courseTitle) {
+  if (!confirm(`⚠️ Bạn có chắc chắn muốn XÓA toàn bộ khóa học "${courseTitle}" không?`)) return;
+  const res = await fetch('/api/admin/courses/delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': adminState.adminToken
+    },
+    body: JSON.stringify({ courseId })
+  });
+  const data = await res.json();
+  if (data.success) {
+    await loadAdminOverview();
+  } else {
+    alert(data.error || 'Không thể xóa khóa học');
+  }
+}
+
+function openCourseInVisualEditor(courseId) {
+  const course = adminState.courses.find(c => c.id === courseId);
+  if (!course || !course.lessons || course.lessons.length === 0) return;
+  switchAdminTab('editor');
+  const sel = document.getElementById('editor-lesson-select');
+  if (sel) {
+    sel.value = `${course.id}::${course.lessons[0].id}`;
+    loadLessonIntoEditor();
+  }
+}
+
+async function deleteCurrentEditingLesson() {
+  const sel = document.getElementById('editor-lesson-select');
+  if (!sel || !sel.value) return;
+  const [courseId, lessonId] = sel.value.split('::');
+  const title = document.getElementById('edit-lesson-title').value;
+  if (!confirm(`⚠️ Bạn có chắc chắn muốn xóa bài học "${title}" khỏi khóa học này không?`)) return;
+
+  const res = await fetch('/api/admin/courses/delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': adminState.adminToken
+    },
+    body: JSON.stringify({ courseId, lessonId })
+  });
+  const data = await res.json();
+  if (data.success) {
+    await loadAdminOverview();
+  } else {
+    alert(data.error || 'Không thể xóa bài học');
   }
 }
 
@@ -1178,6 +1433,34 @@ async function syncToWordPress() {
   const data = await res.json();
   if (data.success) {
     statusBox.textContent = `✅ Đã đồng bộ thành công với ${data.targetWordPress} (${data.syncedAt})`;
+  }
+}
+
+async function testCloudflareR2LiveUpload() {
+  const statusBox = document.getElementById('wp-sync-status');
+  statusBox.classList.remove('hidden');
+  statusBox.textContent = `🚀 Đang ký gói tin AWS Signature V4 và đẩy dữ liệu khóa học lên Cloudflare R2 Bucket (hsk-learning-storage)...`;
+
+  try {
+    const res = await fetch('/api/admin/r2/test-push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Token': adminState.adminToken
+      }
+    });
+    const data = await res.json();
+    if (data.success) {
+      statusBox.textContent =
+        `✅ ĐẨY DỮ LIỆU LÊN CLOUDFLARE R2 THÀNH CÔNG (HTTP ${data.r2Result.statusCode})!\n` +
+        `• Object Key: ${data.r2Result.objectKey}\n` +
+        `• Đường dẫn CDN: ${data.r2Result.publicUrl}\n` +
+        `• Đường dẫn CDN dự phòng: ${data.r2Result.fallbackCdnUrl}`;
+    } else {
+      statusBox.textContent = `❌ Lỗi R2: ${data.error || JSON.stringify(data.r2Result)}`;
+    }
+  } catch (e) {
+    statusBox.textContent = `❌ Lỗi kết nối R2: ${e.message}`;
   }
 }
 

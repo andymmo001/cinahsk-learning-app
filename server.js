@@ -27,21 +27,112 @@ fs.mkdirSync(BOOKS_DIR, { recursive: true });
 
 const COURSES_FILE = path.join(DATA_DIR, 'courses', 'hsk1.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'sync_settings.json');
+const LEVELS_FILE = path.join(DATA_DIR, 'level_groups.json');
+
+// Khởi tạo Danh mục Nhóm Trình Độ (Level Groups) mặc định nếu chưa có
+if (!fs.existsSync(LEVELS_FILE)) {
+  const defaultLevels = [
+    { id: 'hsk1', name: 'HSK 1', badge: 'Thư Sinh Nhập Môn', recommendedSpeed: 0.75, description: 'Sơ cấp 1 — 150 từ vựng giao tiếp nền tảng & luyện phát âm.' },
+    { id: 'hsk2', name: 'HSK 2', badge: 'Cống Sinh Khoa Bảng', recommendedSpeed: 0.80, description: 'Sơ cấp 2 — 300 từ vựng sinh hoạt hàng ngày & bộ đề luyện thi.' },
+    { id: 'hsk3', name: 'HSK 3', badge: 'Hàn Lâm Học Sĩ', recommendedSpeed: 0.85, description: 'Trung cấp 1 — 600 từ vựng đàm thoại & đọc hiểu đoạn văn.' },
+    { id: 'hsk4', name: 'HSK 4', badge: 'Tiến Sĩ Khoa Bảng', recommendedSpeed: 0.90, description: 'Trung cấp 2 — 1,200 từ vựng thảo luận chuyên đề & viết đoạn.' },
+    { id: 'hsk5', name: 'HSK 5', badge: 'Trạng Nguyên Hán Ngữ', recommendedSpeed: 1.00, description: 'Cao cấp 1 — 2,500 từ vựng đọc báo chí & văn chương.' },
+    { id: 'hsk6', name: 'HSK 6', badge: 'Đại Sư Hán Ngữ', recommendedSpeed: 1.00, description: 'Cao cấp 2 — 5,000+ từ vựng & thành ngữ điển tích.' },
+    { id: 'de-thi', name: 'Bộ Đề Thi HSK', badge: 'Khoa Trường Khảo Thí', recommendedSpeed: 1.00, description: 'Tổng hợp các bộ đề thi kiểm tra trình độ chuẩn quốc tế.' },
+    { id: 'tu-soan', name: 'Giáo Trình Tự Biên Soạn', badge: 'Giáo Trình Độc Quyền', recommendedSpeed: 0.85, description: 'Các khóa học giao tiếp, thương mại & chuyên ngành do CinaHSK biên soạn.' }
+  ];
+  fs.writeFileSync(LEVELS_FILE, JSON.stringify(defaultLevels, null, 2), 'utf8');
+}
 
 if (!fs.existsSync(SETTINGS_FILE)) {
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify({
-    wpSiteUrl: process.env.WP_SITE_URL || 'http://cinahsk.local',
+    wpSiteUrl: process.env.WP_SITE_URL || 'https://cinahsk.edu.vn',
     autoSyncEnabled: true,
     requireAuthInProduction: false,
     r2Config: {
-      accountId: process.env.R2_ACCOUNT_ID || '',
+      accountId: process.env.R2_ACCOUNT_ID || 'e475ff3ed6736c2f4f14b297d657bcb0',
+      accessKeyId: process.env.R2_ACCESS_KEY_ID || '96dc79fadafeb02d22007abb745a589f',
       bucketName: process.env.R2_BUCKET_NAME || 'hsk-learning-storage',
-      publicCdnUrl: process.env.R2_PUBLIC_CDN_URL || 'https://cdn.cinahsk.com',
+      publicCdnUrl: process.env.R2_PUBLIC_CDN_URL || 'https://cdn.cinahsk.edu.vn',
       enabled: true
     },
     lastSyncAt: null,
-    lastSyncStatus: 'Đã kết nối http://cinahsk.local'
+    lastSyncStatus: 'Đã kết nối https://cinahsk.edu.vn & https://cdn.cinahsk.edu.vn'
   }, null, 2), 'utf8');
+}
+
+// ============================================================================
+// CLOUDFLARE R2 S3-COMPATIBLE UPLOADER (AWS SIGNATURE V4)
+// ============================================================================
+function hmacSha256(key, str, encoding) {
+  return crypto.createHmac('sha256', key).update(str, 'utf8').digest(encoding);
+}
+
+function sha256Hex(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'application/json') {
+  const settings = fs.existsSync(SETTINGS_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) : {};
+  const r2 = settings.r2Config || {};
+  const accountId = process.env.R2_ACCOUNT_ID || r2.accountId || 'e475ff3ed6736c2f4f14b297d657bcb0';
+  const accessKey = process.env.R2_ACCESS_KEY_ID || r2.accessKeyId || '96dc79fadafeb02d22007abb745a589f';
+  const secretKey = process.env.R2_SECRET_ACCESS_KEY || 'b1af0dbc64a939a46c20b4ca52770e2edeb5c9dfde919e2a9392a5c1fa61242e';
+  const bucket = process.env.R2_BUCKET_NAME || r2.bucketName || 'hsk-learning-storage';
+  const publicCdn = (process.env.R2_PUBLIC_CDN_URL || r2.publicCdnUrl || 'https://cdn.cinahsk.edu.vn').replace(/\/$/, '');
+  const host = `${accountId}.r2.cloudflarestorage.com`;
+
+  return new Promise((resolve, reject) => {
+    const now = new Date();
+    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+    const dateStamp = amzDate.slice(0, 8);
+    const region = 'auto';
+    const service = 's3';
+    const payloadHash = sha256Hex(bodyBuf);
+    const cleanKey = objectKey.replace(/^\/+/, '');
+    const canonicalUri = `/${bucket}/${cleanKey}`;
+    const canonicalHeaders = `content-type:${contentType}\nhost:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+    const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
+    const canonicalRequest = `PUT\n${canonicalUri}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+    const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+    const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credentialScope}\n${sha256Hex(Buffer.from(canonicalRequest))}`;
+
+    const kDate = hmacSha256('AWS4' + secretKey, dateStamp);
+    const kRegion = hmacSha256(kDate, region);
+    const kService = hmacSha256(kRegion, service);
+    const kSigning = hmacSha256(kService, 'aws4_request');
+    const signature = hmacSha256(kSigning, stringToSign, 'hex');
+    const authHeader = `AWS4-HMAC-SHA256 Credential=${accessKey}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+    const req = https.request({
+      hostname: host,
+      path: canonicalUri,
+      method: 'PUT',
+      timeout: 15000,
+      headers: {
+        'Content-Type': contentType,
+        'Content-Length': bodyBuf.length,
+        'x-amz-content-sha256': payloadHash,
+        'x-amz-date': amzDate,
+        'Authorization': authHeader
+      }
+    }, (res) => {
+      let out = '';
+      res.on('data', c => out += c);
+      res.on('end', () => {
+        resolve({
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          statusCode: res.statusCode,
+          objectKey: cleanKey,
+          publicUrl: `${publicCdn}/${cleanKey}`,
+          fallbackCdnUrl: `https://cdn.cinahsk.edu.vn/${cleanKey}`
+        });
+      });
+    });
+    req.on('error', reject);
+    req.write(bodyBuf);
+    req.end();
+  });
 }
 
 function getUserProfile(userId = 'demo_student', userName = 'Học Viên HSK', userEmail = 'hocvien@cinahsk.local', userPhone = '0912345678') {
@@ -250,94 +341,84 @@ function scanMasterBooksDirectory(autoRestoreSymlink = false) {
   return bookPackages;
 }
 
+function getLevelGroups() {
+  if (!fs.existsSync(LEVELS_FILE)) return [];
+  try {
+    return JSON.parse(fs.readFileSync(LEVELS_FILE, 'utf8'));
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLevelGroups(groups) {
+  fs.writeFileSync(LEVELS_FILE, JSON.stringify(groups, null, 2), 'utf8');
+}
+
 function getMultiLevelCatalog(coursesData) {
-  const hsk1Course = coursesData.courses[0];
-  const customCourses = coursesData.courses.slice(1);
+  const levelGroups = getLevelGroups();
+  const allCourses = coursesData.courses || [];
 
-  const standardLevels = [
-    {
-      id: 'hsk1',
-      level: 'HSK 1',
-      title: 'HSK 1 — Giáo Trình Chuẩn Quốc Tế',
-      badge: 'Thư Sinh Nhập Môn',
-      vocabCount: 150,
-      lessonsCount: hsk1Course.lessons.length,
-      sessionsCount: 46,
-      status: 'active',
-      description: '15 Bài học chuẩn + 1 Đề thi kiểm tra trình độ.'
-    },
-    {
-      id: 'hsk2',
-      level: 'HSK 2',
-      title: 'HSK 2 — Sơ Cấp Hán Ngữ',
-      badge: 'Cống Sinh Khoa Bảng',
-      vocabCount: 300,
-      lessonsCount: 15,
-      sessionsCount: 45,
-      status: 'coming_soon',
-      description: 'Giao tiếp sinh hoạt hàng ngày & 300 từ vựng.'
-    },
-    {
-      id: 'hsk3',
-      level: 'HSK 3',
-      title: 'HSK 3 — Trung Cấp Đàm Thoại',
-      badge: 'Hàn Lâm Học Sĩ',
-      vocabCount: 600,
-      lessonsCount: 20,
-      sessionsCount: 60,
-      status: 'coming_soon',
-      description: 'Đàm thoại lưu loát & 600 từ vựng trọng tâm.'
-    },
-    {
-      id: 'hsk4',
-      level: 'HSK 4',
-      title: 'HSK 4 — Thượng Cấp Hùng Biện',
-      badge: 'Tiến Sĩ Khoa Bảng',
-      vocabCount: 1200,
-      lessonsCount: 20,
-      sessionsCount: 80,
-      status: 'coming_soon',
-      description: 'Thảo luận chuyên đề & 1,200 từ vựng.'
-    },
-    {
-      id: 'hsk5',
-      level: 'HSK 5',
-      title: 'HSK 5 — Tinh Thông Cổ Kim',
-      badge: 'Trạng Nguyên Hán Ngữ',
-      vocabCount: 2500,
-      lessonsCount: 36,
-      sessionsCount: 108,
-      status: 'coming_soon',
-      description: 'Đọc báo chí, văn chương & 2,500 từ vựng.'
-    },
-    {
-      id: 'hsk6',
-      level: 'HSK 6',
-      title: 'HSK 6 — Đại Sư Hán Ngữ',
-      badge: 'Đại Sư Hán Ngữ',
-      vocabCount: 5000,
-      lessonsCount: 40,
-      sessionsCount: 120,
-      status: 'coming_soon',
-      description: 'Thành ngữ điển tích & 5,000+ từ vựng.'
+  // Mỗi khóa học hiển thị kèm nhóm trình độ của nó; các nhóm trình độ chưa có khóa học vẫn hiện thẻ chờ
+  const catalog = [];
+
+  for (const grp of levelGroups) {
+    const matchedCourses = allCourses.filter(c => (c.level || '').toUpperCase() === grp.name.toUpperCase());
+    if (matchedCourses.length > 0) {
+      for (const c of matchedCourses) {
+        const lessonsCount = (c.lessons || []).length;
+        const sessionsCount = (c.lessons || []).reduce((acc, l) => acc + (l.sessionsCount || 3), 0);
+        catalog.push({
+          id: c.id,
+          levelGroupId: grp.id,
+          level: grp.name,
+          title: c.title,
+          badge: grp.badge || c.badge || grp.name,
+          recommendedSpeed: grp.recommendedSpeed || 0.85,
+          vocabCount: c.totalVocab || lessonsCount * 10,
+          lessonsCount,
+          sessionsCount,
+          status: 'active',
+          description: c.description || grp.description
+        });
+      }
+    } else {
+      catalog.push({
+        id: `placeholder-${grp.id}`,
+        levelGroupId: grp.id,
+        level: grp.name,
+        title: `${grp.name} — ${grp.badge}`,
+        badge: grp.badge,
+        recommendedSpeed: grp.recommendedSpeed || 0.85,
+        vocabCount: 300,
+        lessonsCount: 15,
+        sessionsCount: 45,
+        status: 'coming_soon',
+        description: grp.description
+      });
     }
-  ];
-
-  for (const c of customCourses) {
-    standardLevels.push({
-      id: c.id,
-      level: c.level || 'Tự biên soạn',
-      title: c.title,
-      badge: c.badge || 'Giáo Trình Riêng',
-      vocabCount: c.totalVocab || 100,
-      lessonsCount: (c.lessons || []).length,
-      sessionsCount: (c.lessons || []).length * 3,
-      status: 'active',
-      description: c.description || 'Khóa học chuyên biệt.'
-    });
   }
 
-  return standardLevels;
+  // Bổ sung các khóa học có level tự đặt không nằm trong danh sách nhóm mặc định
+  for (const c of allCourses) {
+    if (!catalog.some(item => item.id === c.id)) {
+      const lessonsCount = (c.lessons || []).length;
+      catalog.push({
+        id: c.id,
+        levelGroupId: 'custom',
+        level: c.level || 'Tự biên soạn',
+        title: c.title,
+        badge: c.badge || 'Giáo Trình Riêng',
+        recommendedSpeed: 0.85,
+        vocabCount: c.totalVocab || lessonsCount * 10,
+        lessonsCount,
+        sessionsCount: lessonsCount * 3,
+        status: 'active',
+        description: c.description || 'Khóa học chuyên biệt.'
+      });
+    }
+  }
+
+  return catalog;
 }
 
 async function pushSyncToWordPress(eventType, payloadData) {
@@ -642,6 +723,7 @@ const server = http.createServer(async (req, res) => {
         totalBooksFolders: booksPackages.length
       },
       students,
+      levelGroups: getLevelGroups(),
       courses: coursesData.courses,
       booksPackages,
       syncSettings
@@ -1088,6 +1170,122 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
         lessonNumber: num,
         lessonTitle: `${generatedLesson.title} (${generatedLesson.vietnamese})`,
         createdCount: targetCourse.lessons.length
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Tạo mới / Sửa / Xóa Nhóm Trình Độ (Level Groups: HSK 1, HSK 2, HSK 2 Giao Tiếp...)
+  if (pathname === '/api/admin/level-groups/save' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const { id, name, badge, recommendedSpeed, description } = body;
+      if (!name || !name.trim()) {
+        return sendJson(res, 400, { error: 'Vui lòng nhập tên Nhóm trình độ!' });
+      }
+      const groups = getLevelGroups();
+      const cleanId = id || name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const idx = groups.findIndex(g => g.id === cleanId);
+      const item = {
+        id: cleanId,
+        name: name.trim(),
+        badge: (badge || name).trim(),
+        recommendedSpeed: Number(recommendedSpeed || 0.85),
+        description: (description || '').trim()
+      };
+      if (idx >= 0) groups[idx] = item;
+      else groups.push(item);
+
+      saveLevelGroups(groups);
+      return sendJson(res, 200, { success: true, levelGroups: groups });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  if (pathname === '/api/admin/level-groups/delete' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const groups = getLevelGroups().filter(g => g.id !== body.id);
+      saveLevelGroups(groups);
+      return sendJson(res, 200, { success: true, levelGroups: groups });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Sửa thông tin Khóa học (Đổi tên khóa học, Chuyển nhóm trình độ HSK 1-6, Sửa mô tả)
+  if (pathname === '/api/admin/courses/update' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const { courseId, title, level, badge, description, sourceFolder } = body;
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+      const course = coursesData.courses.find(c => c.id === courseId);
+      if (!course) return sendJson(res, 404, { error: 'Không tìm thấy khóa học!' });
+
+      if (title) course.title = title.trim();
+      if (level) course.level = level.trim();
+      if (badge !== undefined) course.badge = badge.trim();
+      if (description !== undefined) course.description = description.trim();
+      if (sourceFolder) course.sourceFolder = sourceFolder;
+
+      fs.writeFileSync(COURSES_FILE, JSON.stringify(coursesData, null, 2), 'utf8');
+      return sendJson(res, 200, { success: true, courses: coursesData.courses });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Xóa một Khóa học hoặc Xóa một Bài học trong Khóa học
+  if (pathname === '/api/admin/courses/delete' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const { courseId, lessonId } = body;
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+
+      if (lessonId) {
+        // Xóa 1 bài học cụ thể trong khóa học
+        const course = coursesData.courses.find(c => c.id === courseId);
+        if (!course) return sendJson(res, 404, { error: 'Không tìm thấy khóa học!' });
+        course.lessons = (course.lessons || []).filter(l => l.id !== lessonId);
+        course.totalLessons = course.lessons.length;
+      } else {
+        // Xóa cả khóa học
+        if (coursesData.courses.length <= 1 && coursesData.courses[0].id === courseId) {
+          return sendJson(res, 400, { error: 'Hệ thống cần giữ lại ít nhất 1 khóa học gốc. Bạn có thể tạo khóa học mới trước khi xóa khóa này!' });
+        }
+        coursesData.courses = coursesData.courses.filter(c => c.id !== courseId);
+      }
+
+      fs.writeFileSync(COURSES_FILE, JSON.stringify(coursesData, null, 2), 'utf8');
+      return sendJson(res, 200, { success: true, courses: coursesData.courses });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Kiểm tra & Đẩy trực tiếp dữ liệu khóa học lên Cloudflare R2 Storage
+  if (pathname === '/api/admin/r2/test-push' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+      const payloadBuf = Buffer.from(JSON.stringify({
+        syncedAt: new Date().toISOString(),
+        website: 'https://cinahsk.edu.vn',
+        levelGroups: getLevelGroups(),
+        coursesCount: coursesData.courses.length,
+        courses: coursesData.courses
+      }, null, 2));
+
+      const r2Result = await uploadBufferToCloudflareR2('courses/cinahsk-catalog.json', payloadBuf, 'application/json');
+      return sendJson(res, 200, {
+        success: r2Result.ok,
+        r2Result
       });
     } catch (e) {
       return sendJson(res, 500, { error: e.message });
