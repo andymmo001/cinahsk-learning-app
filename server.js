@@ -167,40 +167,82 @@ function scanMasterBooksDirectory(autoRestoreSymlink = false) {
   const entries = fs.existsSync(BOOKS_DIR) ? fs.readdirSync(BOOKS_DIR) : [];
   const bookPackages = [];
 
+  // Hàm đệ quy quét toàn bộ cây thư mục con không giới hạn độ sâu
+  function walkBookTree(currentDir, relativePrefix = '') {
+    let pdfs = [];
+    let subFolders = [];
+    let rootMp3Count = 0;
+
+    let items = [];
+    try { items = fs.readdirSync(currentDir); } catch (e) { return { pdfs, subFolders, totalMp3: 0 }; }
+
+    for (const item of items) {
+      if (item.startsWith('.') || item === '__MACOSX') continue;
+      const fullPath = path.join(currentDir, item);
+      const relPath = relativePrefix ? `${relativePrefix}/${item}` : item;
+      let s;
+      try { s = fs.statSync(fullPath); } catch (e) { continue; }
+
+      if (s.isFile()) {
+        const lower = item.toLowerCase();
+        if (lower.endsWith('.pdf')) {
+          pdfs.push({
+            name: relPath,
+            sizeMB: (s.size / (1024 * 1024)).toFixed(1) + ' MB'
+          });
+        } else if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.m4a')) {
+          rootMp3Count += 1;
+        }
+      } else if (s.isDirectory()) {
+        // Đếm số file audio trực tiếp trong thư mục con này
+        let directMp3s = 0;
+        let subItems = [];
+        try { subItems = fs.readdirSync(fullPath); } catch (e) {}
+        for (const sf of subItems) {
+          if (sf.startsWith('.')) continue;
+          const sl = sf.toLowerCase();
+          if (sl.endsWith('.mp3') || sl.endsWith('.wav') || sl.endsWith('.m4a')) {
+            directMp3s += 1;
+          }
+        }
+        if (directMp3s > 0) {
+          subFolders.push({
+            name: relPath,
+            mp3Count: directMp3s
+          });
+        }
+        // Tiếp tục quét sâu hơn nếu trong thư mục con còn thư mục cháu
+        const deeper = walkBookTree(fullPath, relPath);
+        pdfs = pdfs.concat(deeper.pdfs);
+        subFolders = subFolders.concat(deeper.subFolders);
+        rootMp3Count += deeper.rootMp3Only;
+      }
+    }
+
+    const subMp3Sum = subFolders.reduce((acc, f) => acc + (f.mp3Count || 0), 0);
+    return {
+      pdfs,
+      subFolders,
+      rootMp3Only: rootMp3Count,
+      totalMp3: rootMp3Count + subMp3Sum
+    };
+  }
+
   for (const folderName of entries) {
-    if (folderName.startsWith('.')) continue;
+    if (folderName.startsWith('.') || folderName === '__MACOSX') continue;
     const folderPath = path.join(BOOKS_DIR, folderName);
     let stat;
     try { stat = fs.statSync(folderPath); } catch (e) { continue; }
     if (!stat.isDirectory()) continue;
 
-    const subItems = fs.readdirSync(folderPath);
-    const pdfs = [];
-    const subFolders = [];
-    let totalMp3 = 0;
-
-    for (const item of subItems) {
-      if (item.startsWith('.')) continue;
-      const p = path.join(folderPath, item);
-      let s;
-      try { s = fs.statSync(p); } catch (e) { continue; }
-      if (s.isFile() && item.toLowerCase().endsWith('.pdf')) {
-        pdfs.push({ name: item, sizeMB: (s.size / (1024 * 1024)).toFixed(1) + ' MB' });
-      } else if (s.isDirectory()) {
-        const mp3s = fs.readdirSync(p).filter(f => f.toLowerCase().endsWith('.mp3'));
-        totalMp3 += mp3s.length;
-        subFolders.push({ name: item, mp3Count: mp3s.length });
-      } else if (s.isFile() && item.toLowerCase().endsWith('.mp3')) {
-        totalMp3 += 1;
-      }
-    }
+    const tree = walkBookTree(folderPath, '');
 
     bookPackages.push({
       folderName,
-      pdfCount: pdfs.length,
-      pdfs,
-      subFolders,
-      mp3Count: totalMp3,
+      pdfCount: tree.pdfs.length,
+      pdfs: tree.pdfs,
+      subFolders: tree.subFolders,
+      mp3Count: tree.totalMp3,
       detectedType: folderName.toUpperCase().includes('HSK') ? 'Giáo trình Chuẩn HSK' : 'Giáo trình Tự biên soạn'
     });
   }
@@ -661,41 +703,70 @@ const server = http.createServer(async (req, res) => {
         fs.appendFileSync(tempZip, buf);
       }
 
-      // Khi đã nhận đủ mảnh cuối cùng -> Giải nén tự động vào /books/<folderName>
+      // Khi đã nhận đủ mảnh cuối cùng -> Giải nén tự động bằng Python UTF-8 / CP437 Decoder (Giữ nguyên 100% tên thư mục con Tiếng Việt & Chữ Hán)
       if (chunkIndex + 1 >= totalChunks) {
-        let extractNotice = 'Đã giải nén thành công!';
+        let extractNotice = 'Đã giải nén đầy đủ thư mục con & file MP3!';
         if (fs.existsSync(tempZip)) {
           try {
-            execFileSync('unzip', ['-o', tempZip, '-d', targetDir]);
-          } catch (uzErr) {
-            // Fallback bằng python3 zipfile nếu unzip gặp tên file tiếng Việt / chữ Hán đặc biệt
+            execFileSync('python3', [
+              '-c',
+              `
+import zipfile, sys, os, shutil
+
+zip_path, target_dir = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(zip_path, 'r') as zf:
+    for info in zf.infolist():
+        fname = info.filename
+        if not (info.flag_bits & 0x800):
+            try:
+                fname = fname.encode('cp437').decode('utf-8')
+            except Exception:
+                pass
+        if fname.startswith('__MACOSX') or '/.DS_Store' in fname or fname.endswith('.DS_Store'):
+            continue
+        dest = os.path.normpath(os.path.join(target_dir, fname))
+        if not dest.startswith(os.path.normpath(target_dir)):
+            continue
+        if info.is_dir() or info.filename.endswith('/'):
+            os.makedirs(dest, exist_ok=True)
+        else:
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with zf.open(info) as src, open(dest, 'wb') as dst:
+                shutil.copyfileobj(src, dst)
+`,
+              tempZip,
+              targetDir
+            ]);
+          } catch (pyErr) {
             try {
-              execFileSync('python3', [
-                '-c',
-                `import zipfile, sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])`,
-                tempZip,
-                targetDir
-              ]);
-            } catch (pyErr) {
+              execFileSync('unzip', ['-o', tempZip, '-d', targetDir]);
+            } catch (uzErr) {
               extractNotice = 'Đã lưu file gốc vào thư mục.';
             }
           }
           try { fs.unlinkSync(tempZip); } catch (e) {}
         }
 
-        // Nếu giải nén ra có 1 thư mục con duy nhất trùng tên thì dời các file bên trong lên 1 cấp cho gọn
+        // Xóa thư mục rác __MACOSX nếu có
+        const macosxDir = path.join(targetDir, '__MACOSX');
+        if (fs.existsSync(macosxDir)) {
+          try { fs.rmSync(macosxDir, { recursive: true, force: true }); } catch (e) {}
+        }
+
+        // Nếu giải nén ra có 1 thư mục gốc bọc ngoài (ví dụ HSK1.zip giải nén ra HSK1/MP3...) thì dời toàn bộ file & thư mục con lên 1 cấp
         const items = fs.readdirSync(targetDir).filter(x => !x.startsWith('.') && x !== '__MACOSX');
         if (items.length === 1) {
           const singleSub = path.join(targetDir, items[0]);
           if (fs.statSync(singleSub).isDirectory()) {
             for (const subItem of fs.readdirSync(singleSub)) {
+              if (subItem === '.DS_Store') continue;
               const oldP = path.join(singleSub, subItem);
               const newP = path.join(targetDir, subItem);
               if (!fs.existsSync(newP)) {
                 try { fs.renameSync(oldP, newP); } catch (e) {}
               }
             }
-            try { fs.rmdirSync(singleSub); } catch (e) {}
+            try { fs.rmSync(singleSub, { recursive: true, force: true }); } catch (e) {}
           }
         }
 
@@ -780,7 +851,9 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req);
       const folderName = path.basename(String(body.folderName || ''));
-      const fileName = body.fileName ? path.basename(String(body.fileName)) : null;
+      const fileName = body.fileName
+        ? path.normalize(String(body.fileName)).replace(/^(\.\.(\/|\\|$))+/, '')
+        : null;
       if (!folderName) {
         return sendJson(res, 400, { error: 'Thiếu tên thư mục cần xóa.' });
       }

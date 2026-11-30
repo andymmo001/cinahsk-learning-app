@@ -247,12 +247,27 @@ function renderBooksAndCourseCreator() {
 
           ${(pkg.pdfs && pkg.pdfs.length > 0) ? `
             <div style="margin-top:8px;">
+              <div style="font-size:11.5px;color:var(--ink-muted);font-weight:700;margin-bottom:3px;">📄 Các file Sách PDF (${pkg.pdfCount}):</div>
               ${pkg.pdfs.map(p => `
                 <span class="book-file-chip">
                   📄 ${escAttr(p.name)} (${p.sizeMB})
                   <button type="button" style="border:none;background:none;color:var(--cinnabar);cursor:pointer;font-weight:bold;"
-                          title="Xóa file này"
+                          title="Xóa file PDF này"
                           onclick="deleteBookSingleFile('${escAttr(pkg.folderName)}', '${escAttr(p.name)}')">✕</button>
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${(pkg.subFolders && pkg.subFolders.length > 0) ? `
+            <div style="margin-top:8px;">
+              <div style="font-size:11.5px;color:var(--jade);font-weight:700;margin-bottom:3px;">🎵 Các thư mục con chứa File Nghe MP3 (${pkg.subFolders.length} thư mục • Tổng ${pkg.mp3Count} file MP3):</div>
+              ${pkg.subFolders.map(sf => `
+                <span class="book-file-chip" style="background:var(--jade-soft);border-color:var(--jade);color:var(--jade);font-weight:600;">
+                  📁 ${escAttr(sf.name)} (${sf.mp3Count} file MP3)
+                  <button type="button" style="border:none;background:none;color:var(--cinnabar);cursor:pointer;font-weight:bold;"
+                          title="Xóa thư mục âm thanh này"
+                          onclick="deleteBookSingleFile('${escAttr(pkg.folderName)}', '${escAttr(sf.name)}')">✕</button>
                 </span>
               `).join('')}
             </div>
