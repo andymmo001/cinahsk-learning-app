@@ -72,6 +72,10 @@ function sha256Hex(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
+function encodeR2UriPath(cleanKey) {
+  return cleanKey.split('/').map(seg => encodeURIComponent(seg)).join('/');
+}
+
 function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'application/json') {
   const settings = fs.existsSync(SETTINGS_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) : {};
   const r2 = settings.r2Config || {};
@@ -90,7 +94,8 @@ function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'applicati
     const service = 's3';
     const payloadHash = sha256Hex(bodyBuf);
     const cleanKey = objectKey.replace(/^\/+/, '');
-    const canonicalUri = `/${bucket}/${cleanKey}`;
+    const encodedKey = encodeR2UriPath(cleanKey);
+    const canonicalUri = `/${bucket}/${encodedKey}`;
     const canonicalHeaders = `content-type:${contentType}\nhost:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
     const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
     const canonicalRequest = `PUT\n${canonicalUri}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
@@ -108,7 +113,7 @@ function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'applicati
       hostname: host,
       path: canonicalUri,
       method: 'PUT',
-      timeout: 15000,
+      timeout: 25000,
       headers: {
         'Content-Type': contentType,
         'Content-Length': bodyBuf.length,
@@ -124,8 +129,8 @@ function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'applicati
           ok: res.statusCode >= 200 && res.statusCode < 300,
           statusCode: res.statusCode,
           objectKey: cleanKey,
-          publicUrl: `${publicCdn}/${cleanKey}`,
-          fallbackCdnUrl: `https://cdn.cinahsk.edu.vn/${cleanKey}`
+          publicUrl: `${publicCdn}/${encodedKey}`,
+          fallbackCdnUrl: `https://cdn.cinahsk.edu.vn/${encodedKey}`
         });
       });
     });
@@ -133,6 +138,57 @@ function uploadBufferToCloudflareR2(objectKey, bodyBuf, contentType = 'applicati
     req.write(bodyBuf);
     req.end();
   });
+}
+
+// Tự động quét & đẩy toàn bộ file MP3 / Ảnh (PNG/JPG/WEBP) trong một thư mục thuộc /books lên Cloudflare R2 CDN
+async function syncFolderMediaToCloudflareR2(folderName, targetDir) {
+  const mediaJobs = [];
+  const cleanFolderSlug = String(folderName || 'hsk1').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+  function collectMediaFiles(currDir, relPrefix = '') {
+    let items = [];
+    try { items = fs.readdirSync(currDir); } catch (e) { return; }
+    for (const it of items) {
+      if (it.startsWith('.') || it === '__MACOSX') continue;
+      const fullP = path.join(currDir, it);
+      const relP = relPrefix ? `${relPrefix}/${it}` : it;
+      let st;
+      try { st = fs.statSync(fullP); } catch (e) { continue; }
+      if (st.isDirectory()) {
+        collectMediaFiles(fullP, relP);
+      } else if (st.isFile()) {
+        const ext = path.extname(it).toLowerCase();
+        if (['.mp3', '.wav', '.m4a', '.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+          const normDir = relPrefix.normalize('NFC').toLowerCase();
+          let subCategory = 'files';
+          if (normDir.includes('giáo trình') || normDir.includes('textbook')) subCategory = 'textbook';
+          else if (normDir.includes('bài tập') || normDir.includes('workbook')) subCategory = 'workbook';
+          else if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) subCategory = 'images';
+
+          mediaJobs.push({
+            r2Key: `media/${cleanFolderSlug}/${subCategory}/${it}`,
+            filePath: fullP,
+            contentType: MIME_TYPES[ext] || 'application/octet-stream'
+          });
+        }
+      }
+    }
+  }
+
+  collectMediaFiles(targetDir, '');
+  let uploadedCount = 0;
+  const batchSize = 6;
+  for (let i = 0; i < mediaJobs.length; i += batchSize) {
+    const batch = mediaJobs.slice(i, i + batchSize);
+    await Promise.all(batch.map(async (job) => {
+      try {
+        const buf = fs.readFileSync(job.filePath);
+        const r = await uploadBufferToCloudflareR2(job.r2Key, buf, job.contentType);
+        if (r.ok) uploadedCount++;
+      } catch (e) {}
+    }));
+  }
+  return { totalFound: mediaJobs.length, uploadedCount };
 }
 
 function getUserProfile(userId = 'demo_student', userName = 'Học Viên HSK', userEmail = 'hocvien@cinahsk.local', userPhone = '0912345678') {
@@ -855,7 +911,8 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
         return sendJson(res, 200, {
           success: true,
           completed: true,
-          message: `Hoàn tất tải lên & giải nén vào /books/${folderName} (${extractNotice})`,
+          r2MediaSync: await syncFolderMediaToCloudflareR2(folderName, targetDir),
+          message: `Hoàn tất tải lên, giải nén vào /books/${folderName} & tự động đẩy toàn bộ file MP3/Ảnh lên Cloudflare R2 CDN!`,
           booksPackages: scanMasterBooksDirectory()
         });
       }
@@ -1119,15 +1176,15 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
                 exampleHanzi: "我们一起学习汉语。",
                 examplePinyin: "Wǒmen yìqǐ xuéxí Hànyǔ.",
                 exampleMeaning: "Chúng ta cùng nhau học tiếng Hán.",
-                audio: `/media/hsk1/textbook/${pad}-1.mp3`
+                audio: "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-1.mp3"
               }
             ],
             dialogues: [
               {
                 id: `d-${targetCourse.id}-${num}`,
                 title: `Bài khóa 1 (Băng ${pad}-1.mp3)`,
-                audioUrl: `/media/hsk1/textbook/${pad}-1.mp3`,
-                workbookAudioUrl: `/media/hsk1/workbook/${pad}-1.mp3`,
+                audioUrl: `https://cdn.cinahsk.edu.vn/media/hsk1/textbook/${pad}-1.mp3`,
+                workbookAudioUrl: `https://cdn.cinahsk.edu.vn/media/hsk1/workbook/${pad}-1.mp3`,
                 lines: [
                   { speaker: "A", hanzi: "你好！", pinyin: "Nǐ hǎo!", meaning: "Xin chào!" }
                 ]
@@ -1484,22 +1541,38 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
     }
   }
 
-  // Phục vụ file MP3 từ thư mục HSK1
+  // Phục vụ file MP3 từ thư mục HSK1 / books hoặc tự động Redirect 302 sang Cloudflare R2 CDN nếu chạy trên Coolify
   if (pathname.startsWith('/media/hsk1/')) {
+    const cdnRedirectUrl = `https://cdn.cinahsk.edu.vn${req.url}`;
     if (!fs.existsSync(HSK1_RAW_DIR)) {
-      res.writeHead(404);
-      return res.end('HSK1 folder not found');
+      res.writeHead(302, {
+        'Location': cdnRedirectUrl,
+        'Access-Control-Allow-Origin': '*'
+      });
+      return res.end();
     }
-    const dirs = fs.readdirSync(HSK1_RAW_DIR);
+    const dirs = fs.readdirSync(HSK1_RAW_DIR).filter(d => {
+      const p = path.join(HSK1_RAW_DIR, d);
+      return fs.existsSync(p) && fs.statSync(p).isDirectory();
+    });
     if (pathname.startsWith('/media/hsk1/textbook/')) {
       const fileName = path.basename(pathname);
       const tbDir = dirs.find(d => d.normalize('NFC').toLowerCase().includes('giáo trình'));
-      if (tbDir) return serveMediaFile(req, res, path.join(HSK1_RAW_DIR, tbDir, fileName));
+      if (tbDir && fs.existsSync(path.join(HSK1_RAW_DIR, tbDir, fileName))) {
+        return serveMediaFile(req, res, path.join(HSK1_RAW_DIR, tbDir, fileName));
+      }
     } else if (pathname.startsWith('/media/hsk1/workbook/')) {
       const fileName = path.basename(pathname);
       const wbDir = dirs.find(d => d.normalize('NFC').toLowerCase().includes('bài tập'));
-      if (wbDir) return serveMediaFile(req, res, path.join(HSK1_RAW_DIR, wbDir, fileName));
+      if (wbDir && fs.existsSync(path.join(HSK1_RAW_DIR, wbDir, fileName))) {
+        return serveMediaFile(req, res, path.join(HSK1_RAW_DIR, wbDir, fileName));
+      }
     }
+    res.writeHead(302, {
+      'Location': cdnRedirectUrl,
+      'Access-Control-Allow-Origin': '*'
+    });
+    return res.end();
   }
 
   // Chặn hoàn toàn đường dẫn /admin cũ và /admin.html trực tiếp (Trả về 404 để bảo mật)

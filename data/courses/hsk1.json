@@ -48,7 +48,7 @@
               "exampleHanzi": "你好！",
               "examplePinyin": "Nǐ hǎo!",
               "exampleMeaning": "Xin chào bạn!",
-              "audio": "/media/hsk1/textbook/01-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-1.mp3",
               "mnemonic": "💡 Mẹo nhớ: Bên trái là bộ Nhân đứng 亻(một người đang đứng), bên phải là chữ 尔 (nhỏ bé) -> Người đứng đối diện với mình chính là BẠN (你)!",
               "moreExamples": [
                 {
@@ -72,7 +72,7 @@
               "exampleHanzi": "你好吗？",
               "examplePinyin": "Nǐ hǎo ma?",
               "exampleMeaning": "Bạn có khỏe không?",
-              "audio": "/media/hsk1/textbook/01-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-1.mp3",
               "mnemonic": "💡 Mẹo nhớ kinh điển: Chữ Nữ 女 (con gái) đứng cạnh chữ Tử 子 (con trai). Thời xưa một gia đình có đủ cả nếp lẫn tẻ (1 gái + 1 trai) chính là điều TỐT ĐẸP (好) nhất!",
               "moreExamples": [
                 {
@@ -96,7 +96,7 @@
               "exampleHanzi": "您好！",
               "examplePinyin": "Nín hǎo!",
               "exampleMeaning": "Chào thầy/cô ạ!",
-              "audio": "/media/hsk1/textbook/01-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-2.mp3",
               "mnemonic": "💡 Mẹo nhớ: Đặt chữ Bạn (你) lên trên trái tim (bộ Tâm 心 ở dưới) -> Tôn trọng người đối diện từ tận đáy lòng chính là NGÀI / THẦY CÔ (您)!",
               "moreExamples": [
                 {
@@ -120,7 +120,7 @@
               "exampleHanzi": "你们好！",
               "examplePinyin": "Nǐmen hǎo!",
               "exampleMeaning": "Chào các bạn!",
-              "audio": "/media/hsk1/textbook/01-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-2.mp3",
               "mnemonic": "💡 Mẹo nhớ: Thêm cánh cửa 门 và người 亻(们) vào sau chữ 你 -> Cả một nhóm người bước qua cửa: CÁC BẠN (你们)!",
               "moreExamples": [
                 {
@@ -144,7 +144,7 @@
               "exampleHanzi": "对不起！",
               "examplePinyin": "Duìbuqǐ!",
               "exampleMeaning": "Xin lỗi!",
-              "audio": "/media/hsk1/textbook/01-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-3.mp3",
               "mnemonic": "💡 Tình huống thực tế: Khi vô tình giẫm vào chân ai đó trên tàu điện ngầm Bắc Kinh, câu đầu tiên bật ra luôn là 'Tuây pu chỉ!' (对不起!).",
               "moreExamples": [
                 {
@@ -168,7 +168,7 @@
               "exampleHanzi": "没关系！",
               "examplePinyin": "Méi guānxi!",
               "exampleMeaning": "Không sao đâu!",
-              "audio": "/media/hsk1/textbook/01-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-3.mp3",
               "mnemonic": "💡 Tình huống thực tế: Câu thần chú lịch sự đáp lại mọi lời xin lỗi kèm một nụ cười nhẹ: 'Mấy quan xi!' (没关系!).",
               "moreExamples": [
                 {
@@ -188,8 +188,8 @@
             {
               "id": "d1-1",
               "title": "Bài khóa 1: Chào hỏi thông thường",
-              "audioUrl": "/media/hsk1/textbook/01-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/01-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/01-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -208,8 +208,8 @@
             {
               "id": "d1-2",
               "title": "Bài khóa 2: Chào kính trọng & số nhiều",
-              "audioUrl": "/media/hsk1/textbook/01-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/01-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/01-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -228,8 +228,8 @@
             {
               "id": "d1-3",
               "title": "Bài khóa 3: Xin lỗi và đáp lễ",
-              "audioUrl": "/media/hsk1/textbook/01-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/01-3.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/01-3.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -303,7 +303,7 @@
               "id": "q1-1",
               "type": "listening_choice",
               "prompt": "Nghe băng ghi âm gốc 01-2.mp3 và chọn câu đúng:",
-              "audioUrl": "/media/hsk1/textbook/01-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-2.mp3",
               "options": [
                 "你好！",
                 "您好！— 你们好！",
@@ -423,7 +423,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng gốc 01-3.mp3 (có thể bật chế độ Chậm 0.75x) và bấm chọn đúng các chữ Hán bạn nghe được theo thứ tự:",
-            "audioUrl": "/media/hsk1/textbook/01-3.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/01-3.mp3",
             "targetWords": [
               "对不起",
               "没关系"
@@ -467,7 +467,7 @@
               "exampleHanzi": "谢谢你！",
               "examplePinyin": "Xièxie nǐ!",
               "exampleMeaning": "Cảm ơn bạn!",
-              "audio": "/media/hsk1/textbook/02-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-1.mp3",
               "mnemonic": "💡 Mẹo nhớ: Có bộ Ngôn 讠(lời nói) + chữ Thân 身 (cơ thể cúi xuống) + chữ Thốn 寸 (chừng mực) -> Dùng lời nói và cúi mình lễ phép để CẢM ƠN (谢谢)!",
               "moreExamples": [
                 {
@@ -491,7 +491,7 @@
               "exampleHanzi": "不谢！",
               "examplePinyin": "Bú xiè!",
               "exampleMeaning": "Không có gì!",
-              "audio": "/media/hsk1/textbook/02-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-1.mp3",
               "mnemonic": "💡 Mẹo nhớ: Giống hình một chú chim bay thẳng lên trời chạm trần không bay tiếp được nữa -> KHÔNG (不)!",
               "moreExamples": [
                 {
@@ -515,7 +515,7 @@
               "exampleHanzi": "不客气！",
               "examplePinyin": "Bú kèqi!",
               "exampleMeaning": "Đừng khách sáo!",
-              "audio": "/media/hsk1/textbook/02-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-2.mp3",
               "mnemonic": "💡 Mẹo nhớ: 客 là Khách, 气 là Khí chất/Khách sáo. 不客气 = Đừng giữ vẻ khách sáo như người lạ nữa!",
               "moreExamples": [
                 {
@@ -539,7 +539,7 @@
               "exampleHanzi": "再见！",
               "examplePinyin": "Zàijiàn!",
               "exampleMeaning": "Tạm biệt!",
-              "audio": "/media/hsk1/textbook/02-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-3.mp3",
               "mnemonic": "💡 Mẹo nhớ: 再 (Tái - một lần nữa) + 见 (Kiến - nhìn thấy/gặp gỡ) = Hẹn gặp lại lần nữa (TẠM BIỆT)!",
               "moreExamples": [
                 {
@@ -559,8 +559,8 @@
             {
               "id": "d2-1",
               "title": "Bài khóa 1: Cảm ơn ngắn gọn",
-              "audioUrl": "/media/hsk1/textbook/02-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/02-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/02-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -579,8 +579,8 @@
             {
               "id": "d2-2",
               "title": "Bài khóa 2: Đừng khách sáo",
-              "audioUrl": "/media/hsk1/textbook/02-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/02-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/02-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -599,8 +599,8 @@
             {
               "id": "d2-3",
               "title": "Bài khóa 3: Chào tạm biệt",
-              "audioUrl": "/media/hsk1/textbook/02-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/02-3.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/02-3.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -662,7 +662,7 @@
               "id": "q2-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 02-2.mp3 và chọn cặp hội thoại đúng:",
-              "audioUrl": "/media/hsk1/textbook/02-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-2.mp3",
               "options": [
                 "谢谢！— 不谢！",
                 "谢谢你！— 不客气！",
@@ -741,7 +741,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng gốc 02-2.mp3 và bắt đúng 2 câu hội thoại xuất hiện trong băng:",
-            "audioUrl": "/media/hsk1/textbook/02-2.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/02-2.mp3",
             "targetWords": [
               "谢谢你",
               "不客气"
@@ -785,7 +785,7 @@
               "exampleHanzi": "你叫什么名字？",
               "examplePinyin": "Nǐ jiào shénme míngzi?",
               "exampleMeaning": "Bạn tên là gì?",
-              "audio": "/media/hsk1/textbook/03-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「叫」 (jiào) có 口 (Khẩu), gắn liền với nghĩa \"Gọi là, tên là\". Hãy đọc to câu ví dụ 「你叫什么名字？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -809,7 +809,7 @@
               "exampleHanzi": "这是什么？",
               "examplePinyin": "Zhè shì shénme?",
               "exampleMeaning": "Đây là cái gì?",
-              "audio": "/media/hsk1/textbook/03-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「什么」 (shénme) có 亻(Nhân đứng), gắn liền với nghĩa \"Cái gì, gì\". Hãy đọc to câu ví dụ 「这是什么？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -833,7 +833,7 @@
               "exampleHanzi": "我叫李月。",
               "examplePinyin": "Wǒ jiào Lǐ Yuè.",
               "exampleMeaning": "Tôi tên là Lý Nguyệt.",
-              "audio": "/media/hsk1/textbook/03-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「名字」 (míngzi) có 口 / 子, gắn liền với nghĩa \"Tên, họ tên\". Hãy đọc to câu ví dụ 「我叫李月。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -857,7 +857,7 @@
               "exampleHanzi": "我是老师。",
               "examplePinyin": "Wǒ shì lǎoshī.",
               "exampleMeaning": "Tôi là giáo viên.",
-              "audio": "/media/hsk1/textbook/03-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「我」 (wǒ) có 戈 (Qua), gắn liền với nghĩa \"Tôi, ta\". Hãy đọc to câu ví dụ 「我是老师。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -881,7 +881,7 @@
               "exampleHanzi": "我是中国人。",
               "examplePinyin": "Wǒ shì Zhōngguórén.",
               "exampleMeaning": "Tôi là người Trung Quốc.",
-              "audio": "/media/hsk1/textbook/03-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「是」 (shì) có 日 (Nhật), gắn liền với nghĩa \"Là, đúng\". Hãy đọc to câu ví dụ 「我是中国人。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -905,7 +905,7 @@
               "exampleHanzi": "你是老师吗？",
               "examplePinyin": "Nǐ shì lǎoshī ma?",
               "exampleMeaning": "Bạn là giáo viên phải không?",
-              "audio": "/media/hsk1/textbook/03-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「老师」 (lǎoshī) có 耂 (Lão), gắn liền với nghĩa \"Giáo viên, thầy cô\". Hãy đọc to câu ví dụ 「你是老师吗？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -929,7 +929,7 @@
               "exampleHanzi": "我是学生。",
               "examplePinyin": "Wǒ shì xuésheng.",
               "exampleMeaning": "Tôi là học sinh.",
-              "audio": "/media/hsk1/textbook/03-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「学生」 (xuésheng) có 子 (Tử), gắn liền với nghĩa \"Học sinh, sinh viên\". Hãy đọc to câu ví dụ 「我是学生。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -953,7 +953,7 @@
               "exampleHanzi": "中国人 / 美国人",
               "examplePinyin": "Zhōngguórén / Měiguórén",
               "exampleMeaning": "Người Trung Quốc / Người Mỹ",
-              "audio": "/media/hsk1/textbook/03-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「人」 (rén) có 人 (Nhân), gắn liền với nghĩa \"Người\". Hãy đọc to câu ví dụ 「中国人 / 美国人」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -973,8 +973,8 @@
             {
               "id": "d3-1",
               "title": "Bài khóa 1: Hỏi tên",
-              "audioUrl": "/media/hsk1/textbook/03-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/03-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/03-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -993,8 +993,8 @@
             {
               "id": "d3-2",
               "title": "Bài khóa 2: Hỏi nghề nghiệp",
-              "audioUrl": "/media/hsk1/textbook/03-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/03-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/03-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1013,8 +1013,8 @@
             {
               "id": "d3-3",
               "title": "Bài khóa 3: Hỏi quốc tịch",
-              "audioUrl": "/media/hsk1/textbook/03-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/03-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/03-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1082,7 +1082,7 @@
               "id": "q3-1",
               "type": "listening_choice",
               "prompt": "Nghe file 03-1.mp3 và chọn câu đúng:",
-              "audioUrl": "/media/hsk1/textbook/03-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-1.mp3",
               "options": [
                 "你叫什么名字？— 我叫李月。",
                 "你是老师吗？",
@@ -1206,7 +1206,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 3 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/03-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/03-1.mp3",
             "targetWords": [
               "叫",
               "什么",
@@ -1251,7 +1251,7 @@
               "exampleHanzi": "她是我的汉语老师。",
               "examplePinyin": "Tā shì wǒ de Hànyǔ lǎoshī.",
               "exampleMeaning": "Cô ấy là giáo viên tiếng Hán của tôi.",
-              "audio": "/media/hsk1/textbook/04-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「她」 (tā) có 女 (Nữ), gắn liền với nghĩa \"Cô ấy, bà ấy (ngôi thứ 3 nữ)\". Hãy đọc to câu ví dụ 「她是我的汉语老师。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1275,7 +1275,7 @@
               "exampleHanzi": "她是谁？",
               "examplePinyin": "Tā shì shéi?",
               "exampleMeaning": "Cô ấy là ai?",
-              "audio": "/media/hsk1/textbook/04-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「谁」 (shéi) có 讠(Ngôn), gắn liền với nghĩa \"Ai\". Hãy đọc to câu ví dụ 「她是谁？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1299,7 +1299,7 @@
               "exampleHanzi": "我的书",
               "examplePinyin": "wǒ de shū",
               "exampleMeaning": "Sách của tôi",
-              "audio": "/media/hsk1/textbook/04-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「的」 (de) có 白 (Bạch), gắn liền với nghĩa \"Của (trợ từ biểu thị sở hữu)\". Hãy đọc to câu ví dụ 「我的书」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1323,7 +1323,7 @@
               "exampleHanzi": "汉语老师",
               "examplePinyin": "Hànyǔ lǎoshī",
               "exampleMeaning": "Giáo viên tiếng Hán",
-              "audio": "/media/hsk1/textbook/04-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「汉语」 (Hànyǔ) có 氵/ 讠, gắn liền với nghĩa \"Tiếng Hán, tiếng Trung\". Hãy đọc to câu ví dụ 「汉语老师」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1347,7 +1347,7 @@
               "exampleHanzi": "你是哪国人？",
               "examplePinyin": "Nǐ shì nǎ guó rén?",
               "exampleMeaning": "Bạn là người nước nào?",
-              "audio": "/media/hsk1/textbook/04-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「哪」 (nǎ) có 口 (Khẩu), gắn liền với nghĩa \"Nào (đâu)\". Hãy đọc to câu ví dụ 「你是哪国人？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1371,7 +1371,7 @@
               "exampleHanzi": "他是谁？",
               "examplePinyin": "Tā shì shéi?",
               "exampleMeaning": "Anh ấy là ai?",
-              "audio": "/media/hsk1/textbook/04-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「他」 (tā) có 亻(Nhân đứng), gắn liền với nghĩa \"Anh ấy, ông ấy (ngôi thứ 3 nam)\". Hãy đọc to câu ví dụ 「他是谁？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1395,7 +1395,7 @@
               "exampleHanzi": "他是我同学。",
               "examplePinyin": "Tā shì wǒ tóngxué.",
               "exampleMeaning": "Anh ấy là bạn học của tôi.",
-              "audio": "/media/hsk1/textbook/04-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「同学」 (tóngxué) có 口 / 子, gắn liền với nghĩa \"Bạn học\". Hãy đọc to câu ví dụ 「他是我同学。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1419,7 +1419,7 @@
               "exampleHanzi": "她是我朋友。",
               "examplePinyin": "Tā shì wǒ péngyou.",
               "exampleMeaning": "Cô ấy là bạn của tôi.",
-              "audio": "/media/hsk1/textbook/04-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「朋友」 (péngyou) có 月 (Nguyệt), gắn liền với nghĩa \"Bạn bè\". Hãy đọc to câu ví dụ 「她是我朋友。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1439,8 +1439,8 @@
             {
               "id": "d4-1",
               "title": "Bài khóa 1: Giới thiệu cô giáo tiếng Hán",
-              "audioUrl": "/media/hsk1/textbook/04-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/04-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/04-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1459,8 +1459,8 @@
             {
               "id": "d4-2",
               "title": "Bài khóa 2: Hỏi người nước nào",
-              "audioUrl": "/media/hsk1/textbook/04-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/04-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/04-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1485,8 +1485,8 @@
             {
               "id": "d4-3",
               "title": "Bài khóa 3: Giới thiệu bạn học & bạn bè",
-              "audioUrl": "/media/hsk1/textbook/04-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/04-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/04-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1560,7 +1560,7 @@
               "id": "q4-1",
               "type": "listening_choice",
               "prompt": "Nghe file 04-1.mp3 và chọn câu trả lời đúng cho '她是谁？':",
-              "audioUrl": "/media/hsk1/textbook/04-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
               "options": [
                 "她是我的汉语老师。",
                 "他是我同学。",
@@ -1686,7 +1686,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 4 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/04-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/04-1.mp3",
             "targetWords": [
               "她",
               "谁",
@@ -1731,7 +1731,7 @@
               "exampleHanzi": "你家有几口人？",
               "examplePinyin": "Nǐ jiā yǒu jǐ kǒu rén?",
               "exampleMeaning": "Nhà bạn có mấy người?",
-              "audio": "/media/hsk1/textbook/05-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「家」 (jiā) có 宀 (Miên), gắn liền với nghĩa \"Nhà, gia đình\". Hãy đọc to câu ví dụ 「你家有几口人？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1755,7 +1755,7 @@
               "exampleHanzi": "我家有三口人。",
               "examplePinyin": "Wǒ jiā yǒu sān kǒu rén.",
               "exampleMeaning": "Nhà tôi có 3 người.",
-              "audio": "/media/hsk1/textbook/05-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「有」 (yǒu) có 月 (Nguyệt), gắn liền với nghĩa \"Có\". Hãy đọc to câu ví dụ 「我家有三口人。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1779,7 +1779,7 @@
               "exampleHanzi": "三口人",
               "examplePinyin": "sān kǒu rén",
               "exampleMeaning": "Ba nhân khẩu (3 người)",
-              "audio": "/media/hsk1/textbook/05-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「口」 (kǒu) có 口 (Khẩu), gắn liền với nghĩa \"Lượng từ chỉ nhân khẩu trong gia đình\". Hãy đọc to câu ví dụ 「三口人」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1803,7 +1803,7 @@
               "exampleHanzi": "李老师的女儿",
               "examplePinyin": "Lǐ lǎoshī de nǚ'ér",
               "exampleMeaning": "Con gái của cô Lý",
-              "audio": "/media/hsk1/textbook/05-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「女儿」 (nǚ'ér) có 女 (Nữ), gắn liền với nghĩa \"Con gái\". Hãy đọc to câu ví dụ 「李老师的女儿」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1827,7 +1827,7 @@
               "exampleHanzi": "几岁了？",
               "examplePinyin": "Jǐ suì le?",
               "exampleMeaning": "Mấy tuổi rồi?",
-              "audio": "/media/hsk1/textbook/05-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「几」 (jǐ) có 几 (Kỷ), gắn liền với nghĩa \"Mấy (hỏi số lượng dưới 10)\". Hãy đọc to câu ví dụ 「几岁了？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1851,7 +1851,7 @@
               "exampleHanzi": "二十岁",
               "examplePinyin": "èrshí suì",
               "exampleMeaning": "20 tuổi",
-              "audio": "/media/hsk1/textbook/05-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「岁」 (suì) có 山 (Sơn), gắn liền với nghĩa \"Tuổi\". Hãy đọc to câu ví dụ 「二十岁」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1875,7 +1875,7 @@
               "exampleHanzi": "她今年二十岁。",
               "examplePinyin": "Tā jīnnián èrshí suì.",
               "exampleMeaning": "Cô ấy năm nay 20 tuổi.",
-              "audio": "/media/hsk1/textbook/05-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「今年」 (jīnnián) có 人 (Nhân), gắn liền với nghĩa \"Năm nay\". Hãy đọc to câu ví dụ 「她今年二十岁。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1899,7 +1899,7 @@
               "exampleHanzi": "你今年多大了？",
               "examplePinyin": "Nǐ jīnnián duō dà le?",
               "exampleMeaning": "Năm nay bạn bao nhiêu tuổi rồi?",
-              "audio": "/media/hsk1/textbook/05-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「多大」 (duō dà) có 夕 / 大, gắn liền với nghĩa \"Bao nhiêu tuổi\". Hãy đọc to câu ví dụ 「你今年多大了？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -1919,8 +1919,8 @@
             {
               "id": "d5-1",
               "title": "Bài khóa 1: Hỏi số người trong gia đình",
-              "audioUrl": "/media/hsk1/textbook/05-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/05-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/05-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1939,8 +1939,8 @@
             {
               "id": "d5-2",
               "title": "Bài khóa 2: Hỏi tuổi trẻ nhỏ",
-              "audioUrl": "/media/hsk1/textbook/05-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/05-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/05-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -1959,8 +1959,8 @@
             {
               "id": "d5-3",
               "title": "Bài khóa 3: Hỏi tuổi người lớn",
-              "audioUrl": "/media/hsk1/textbook/05-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/05-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/05-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -2034,7 +2034,7 @@
               "id": "q5-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 05-1.mp3 và chọn câu trả lời đúng:",
-              "audioUrl": "/media/hsk1/textbook/05-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-1.mp3",
               "options": [
                 "我家有三口人。",
                 "她今年四岁了。",
@@ -2138,7 +2138,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 5 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/05-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/05-1.mp3",
             "targetWords": [
               "家",
               "有",
@@ -2183,7 +2183,7 @@
               "exampleHanzi": "我会说汉语。",
               "examplePinyin": "Wǒ huì shuō Hànyǔ.",
               "exampleMeaning": "Tôi biết nói tiếng Hán.",
-              "audio": "/media/hsk1/textbook/06-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「会」 (huì) có 人 (Nhân), gắn liền với nghĩa \"Biết (kỹ năng qua học tập mà có)\". Hãy đọc to câu ví dụ 「我会说汉语。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2207,7 +2207,7 @@
               "exampleHanzi": "说汉语",
               "examplePinyin": "shuō Hànyǔ",
               "exampleMeaning": "Nói tiếng Hán",
-              "audio": "/media/hsk1/textbook/06-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「说」 (shuō) có 讠(Ngôn), gắn liền với nghĩa \"Nói\". Hãy đọc to câu ví dụ 「说汉语」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2231,7 +2231,7 @@
               "exampleHanzi": "我妈妈不会说汉语。",
               "examplePinyin": "Wǒ māma bú huì shuō Hànyǔ.",
               "exampleMeaning": "Mẹ tôi không biết nói tiếng Hán.",
-              "audio": "/media/hsk1/textbook/06-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「妈妈」 (māma) có 女 (Nữ), gắn liền với nghĩa \"Mẹ\". Hãy đọc to câu ví dụ 「我妈妈不会说汉语。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2255,7 +2255,7 @@
               "exampleHanzi": "中国菜",
               "examplePinyin": "Zhōngguó cài",
               "exampleMeaning": "Món ăn Trung Quốc",
-              "audio": "/media/hsk1/textbook/06-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「菜」 (cài) có 艹 (Thảo đầu), gắn liền với nghĩa \"Món ăn, rau\". Hãy đọc to câu ví dụ 「中国菜」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2279,7 +2279,7 @@
               "exampleHanzi": "中国菜很好吃。",
               "examplePinyin": "Zhōngguó cài hěn hǎochī.",
               "exampleMeaning": "Món ăn Trung Quốc rất ngon.",
-              "audio": "/media/hsk1/textbook/06-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「好吃」 (hǎochī) có 女 / 口, gắn liền với nghĩa \"Ngon\". Hãy đọc to câu ví dụ 「中国菜很好吃。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2303,7 +2303,7 @@
               "exampleHanzi": "做中国菜",
               "examplePinyin": "zuò Zhōngguó cài",
               "exampleMeaning": "Nấu món Trung Quốc",
-              "audio": "/media/hsk1/textbook/06-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「做」 (zuò) có 亻(Nhân đứng), gắn liền với nghĩa \"Làm, nấu\". Hãy đọc to câu ví dụ 「做中国菜」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2327,7 +2327,7 @@
               "exampleHanzi": "写汉字",
               "examplePinyin": "xiě Hànzì",
               "exampleMeaning": "Viết chữ Hán",
-              "audio": "/media/hsk1/textbook/06-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「写」 (xiě) có 冖 (Mịch), gắn liền với nghĩa \"Viết\". Hãy đọc to câu ví dụ 「写汉字」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2351,7 +2351,7 @@
               "exampleHanzi": "这个字怎么读？",
               "examplePinyin": "Zhège zì zěnme dú?",
               "exampleMeaning": "Chữ này đọc thế nào?",
-              "audio": "/media/hsk1/textbook/06-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「怎么」 (zěnme) có 心 (Tâm), gắn liền với nghĩa \"Như thế nào, làm sao\". Hãy đọc to câu ví dụ 「这个字怎么读？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2371,8 +2371,8 @@
             {
               "id": "d6-1",
               "title": "Bài khóa 1: Hỏi khả năng nói tiếng Trung",
-              "audioUrl": "/media/hsk1/textbook/06-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/06-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/06-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -2403,8 +2403,8 @@
             {
               "id": "d6-2",
               "title": "Bài khóa 2: Món ăn Trung Quốc",
-              "audioUrl": "/media/hsk1/textbook/06-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/06-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/06-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -2435,8 +2435,8 @@
             {
               "id": "d6-3",
               "title": "Bài khóa 3: Viết và đọc chữ Hán",
-              "audioUrl": "/media/hsk1/textbook/06-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/06-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/06-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -2510,7 +2510,7 @@
               "id": "q6-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 06-3.mp3 và chọn câu kết đúng:",
-              "audioUrl": "/media/hsk1/textbook/06-3.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-3.mp3",
               "options": [
                 "这个字我会读，不会写。",
                 "中国菜很好吃。",
@@ -2614,7 +2614,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 6 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/06-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/06-1.mp3",
             "targetWords": [
               "会",
               "说",
@@ -2659,7 +2659,7 @@
               "exampleHanzi": "今天几号？",
               "examplePinyin": "Jīntiān jǐ hào?",
               "exampleMeaning": "Hôm nay ngày mấy?",
-              "audio": "/media/hsk1/textbook/07-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「今天」 (jīntiān) có 人 / 大, gắn liền với nghĩa \"Hôm nay\". Hãy đọc to câu ví dụ 「今天几号？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2683,7 +2683,7 @@
               "exampleHanzi": "九月一日",
               "examplePinyin": "jiǔ yuè yī rì",
               "exampleMeaning": "Ngày 1 tháng 9",
-              "audio": "/media/hsk1/textbook/07-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「月」 (yuè) có 月 (Nguyệt), gắn liền với nghĩa \"Tháng, mặt trăng\". Hãy đọc to câu ví dụ 「九月一日」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2707,7 +2707,7 @@
               "exampleHanzi": "今天九月一号。",
               "examplePinyin": "Jīntiān jiǔ yuè yī hào.",
               "exampleMeaning": "Hôm nay ngày 1 tháng 9.",
-              "audio": "/media/hsk1/textbook/07-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「号」 (hào) có 口 (Khẩu), gắn liền với nghĩa \"Ngày (dùng trong văn nói), số\". Hãy đọc to câu ví dụ 「今天九月一号。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2731,7 +2731,7 @@
               "exampleHanzi": "今天星期三。",
               "examplePinyin": "Jīntiān xīngqīsān.",
               "exampleMeaning": "Hôm nay thứ Tư.",
-              "audio": "/media/hsk1/textbook/07-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「星期」 (xīngqī) có 日 / 月, gắn liền với nghĩa \"Tuần, thứ\". Hãy đọc to câu ví dụ 「今天星期三。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2755,7 +2755,7 @@
               "exampleHanzi": "昨天是几月几号？",
               "examplePinyin": "Zuótiān shì jǐ yuè jǐ hào?",
               "exampleMeaning": "Hôm qua là ngày mấy tháng mấy?",
-              "audio": "/media/hsk1/textbook/07-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「昨天」 (zuótiān) có 日 (Nhật), gắn liền với nghĩa \"Hôm qua\". Hãy đọc to câu ví dụ 「昨天是几月几号？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2779,7 +2779,7 @@
               "exampleHanzi": "明天我去学校看书。",
               "examplePinyin": "Míngtiān wǒ qù xuéxiào kàn shū.",
               "exampleMeaning": "Ngày mai tôi đi tới trường đọc sách.",
-              "audio": "/media/hsk1/textbook/07-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「明天」 (míngtiān) có 日 (Nhật), gắn liền với nghĩa \"Ngày mai\". Hãy đọc to câu ví dụ 「明天我去学校看书。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2803,7 +2803,7 @@
               "exampleHanzi": "去学校",
               "examplePinyin": "qù xuéxiào",
               "exampleMeaning": "Đi tới trường",
-              "audio": "/media/hsk1/textbook/07-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「去」 (qù) có 厶 (Khư), gắn liền với nghĩa \"Đi\". Hãy đọc to câu ví dụ 「去学校」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2827,7 +2827,7 @@
               "exampleHanzi": "看书",
               "examplePinyin": "kàn shū",
               "exampleMeaning": "Đọc sách",
-              "audio": "/media/hsk1/textbook/07-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「看」 (kàn) có 目 (Mục), gắn liền với nghĩa \"Xem, nhìn, đọc\". Hãy đọc to câu ví dụ 「看书」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -2847,8 +2847,8 @@
             {
               "id": "d7-1",
               "title": "Bài khóa 1: Hỏi ngày và thứ hôm nay",
-              "audioUrl": "/media/hsk1/textbook/07-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/07-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/07-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -2879,8 +2879,8 @@
             {
               "id": "d7-3",
               "title": "Bài khóa 3: Đi trường đọc sách ngày mai",
-              "audioUrl": "/media/hsk1/textbook/07-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/07-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/07-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -2954,7 +2954,7 @@
               "id": "q7-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 07-3.mp3 và cho biết nhân vật B đi tới trường làm gì:",
-              "audioUrl": "/media/hsk1/textbook/07-3.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-3.mp3",
               "options": [
                 "看书 (Đọc sách)",
                 "做中国菜 (Nấu món Trung)",
@@ -3058,7 +3058,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 7 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/07-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/07-1.mp3",
             "targetWords": [
               "今天",
               "月",
@@ -3103,7 +3103,7 @@
               "exampleHanzi": "我想喝茶。",
               "examplePinyin": "Wǒ xiǎng hē chá.",
               "exampleMeaning": "Tôi muốn uống trà.",
-              "audio": "/media/hsk1/textbook/08-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「想」 (xiǎng) có 心 (Tâm), gắn liền với nghĩa \"Muốn, nhớ, nghĩ\". Hãy đọc to câu ví dụ 「我想喝茶。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3127,7 +3127,7 @@
               "exampleHanzi": "喝水 / 喝茶",
               "examplePinyin": "hē shuǐ / hē chá",
               "exampleMeaning": "Uống nước / Uống trà",
-              "audio": "/media/hsk1/textbook/08-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「喝」 (hē) có 口 (Khẩu), gắn liền với nghĩa \"Uống\". Hãy đọc to câu ví dụ 「喝水 / 喝茶」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3151,7 +3151,7 @@
               "exampleHanzi": "一杯茶",
               "examplePinyin": "yì bēi chá",
               "exampleMeaning": "Một tách trà",
-              "audio": "/media/hsk1/textbook/08-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「茶」 (chá) có 艹 (Thảo đầu), gắn liền với nghĩa \"Trà\". Hãy đọc to câu ví dụ 「一杯茶」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3175,7 +3175,7 @@
               "exampleHanzi": "吃米饭",
               "examplePinyin": "chī mǐfàn",
               "exampleMeaning": "Ăn cơm",
-              "audio": "/media/hsk1/textbook/08-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「吃」 (chī) có 口 (Khẩu), gắn liền với nghĩa \"Ăn\". Hãy đọc to câu ví dụ 「吃米饭」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3199,7 +3199,7 @@
               "exampleHanzi": "我想吃米饭。",
               "examplePinyin": "Wǒ xiǎng chī mǐfàn.",
               "exampleMeaning": "Tôi muốn ăn cơm.",
-              "audio": "/media/hsk1/textbook/08-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「米饭」 (mǐfàn) có 米 / 饣, gắn liền với nghĩa \"Cơm\". Hãy đọc to câu ví dụ 「我想吃米饭。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3223,7 +3223,7 @@
               "exampleHanzi": "买一个杯子",
               "examplePinyin": "mǎi yí ge bēizi",
               "exampleMeaning": "Mua một cái cốc",
-              "audio": "/media/hsk1/textbook/08-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「买」 (mǎi) có 乛, gắn liền với nghĩa \"Mua\". Hãy đọc to câu ví dụ 「买一个杯子」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3247,7 +3247,7 @@
               "exampleHanzi": "多少钱？",
               "examplePinyin": "Duōshao qián?",
               "exampleMeaning": "Bao nhiêu tiền?",
-              "audio": "/media/hsk1/textbook/08-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「多少」 (duōshao) có 夕 / 小, gắn liền với nghĩa \"Bao nhiêu (hỏi số lượng > 10 hoặc giá tiền)\". Hãy đọc to câu ví dụ 「多少钱？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3271,7 +3271,7 @@
               "exampleHanzi": "二十八块",
               "examplePinyin": "èrshíbā kuài",
               "exampleMeaning": "28 tệ",
-              "audio": "/media/hsk1/textbook/08-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「块」 (kuài) có 土 (Thổ), gắn liền với nghĩa \"Đồng, tệ (đơn vị tiền Nhân dân tệ)\". Hãy đọc to câu ví dụ 「二十八块」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3291,8 +3291,8 @@
             {
               "id": "d8-1",
               "title": "Bài khóa 1: Gọi đồ ăn và thức uống",
-              "audioUrl": "/media/hsk1/textbook/08-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/08-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/08-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -3323,8 +3323,8 @@
             {
               "id": "d8-3",
               "title": "Bài khóa 3: Hỏi giá chiếc cốc",
-              "audioUrl": "/media/hsk1/textbook/08-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/08-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/08-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -3398,7 +3398,7 @@
               "id": "q8-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 08-3.mp3 và cho biết chiếc cốc đầu tiên (这个杯子) giá bao nhiêu:",
-              "audioUrl": "/media/hsk1/textbook/08-3.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-3.mp3",
               "options": [
                 "28 tệ (二十八块)",
                 "18 tệ (十八块)",
@@ -3502,7 +3502,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 8 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/08-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/08-1.mp3",
             "targetWords": [
               "想",
               "喝",
@@ -3547,7 +3547,7 @@
               "exampleHanzi": "小猫在哪儿？",
               "examplePinyin": "Xiǎo māo zài nǎr?",
               "exampleMeaning": "Chú mèo nhỏ ở đâu?",
-              "audio": "/media/hsk1/textbook/09-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「在」 (zài) có 土 (Thổ), gắn liền với nghĩa \"Ở, tại\". Hãy đọc to câu ví dụ 「小猫在哪儿？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3571,7 +3571,7 @@
               "exampleHanzi": "你在哪儿工作？",
               "examplePinyin": "Nǐ zài nǎr gōngzuò?",
               "exampleMeaning": "Bạn làm việc ở đâu?",
-              "audio": "/media/hsk1/textbook/09-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「哪儿」 (nǎr) có 口 (Khẩu), gắn liền với nghĩa \"Ở đâu, chỗ nào\". Hãy đọc to câu ví dụ 「你在哪儿工作？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3595,7 +3595,7 @@
               "exampleHanzi": "我在学校工作。",
               "examplePinyin": "Wǒ zài xuéxiào gōngzuò.",
               "exampleMeaning": "Tôi làm việc ở trường học.",
-              "audio": "/media/hsk1/textbook/09-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「工作」 (gōngzuò) có 工 / 亻, gắn liền với nghĩa \"Làm việc, công việc\". Hãy đọc to câu ví dụ 「我在学校工作。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3619,7 +3619,7 @@
               "exampleHanzi": "你儿子在哪儿工作？",
               "examplePinyin": "Nǐ érzi zài nǎr gōngzuò?",
               "exampleMeaning": "Con trai bạn làm việc ở đâu?",
-              "audio": "/media/hsk1/textbook/09-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「儿子」 (érzi) có 儿 (Nhi), gắn liền với nghĩa \"Con trai\". Hãy đọc to câu ví dụ 「你儿子在哪儿工作？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3643,7 +3643,7 @@
               "exampleHanzi": "我儿子在医院工作。",
               "examplePinyin": "Wǒ érzi zài yīyuàn gōngzuò.",
               "exampleMeaning": "Con trai tôi làm việc ở bệnh viện.",
-              "audio": "/media/hsk1/textbook/09-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「医院」 (yīyuàn) có 匚 / 阝, gắn liền với nghĩa \"Bệnh viện\". Hãy đọc to câu ví dụ 「我儿子在医院工作。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3667,7 +3667,7 @@
               "exampleHanzi": "他是医生。",
               "examplePinyin": "Tā shì yīshēng.",
               "exampleMeaning": "Anh ấy là bác sĩ.",
-              "audio": "/media/hsk1/textbook/09-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「医生」 (yīshēng) có 匚 / 生, gắn liền với nghĩa \"Bác sĩ\". Hãy đọc to câu ví dụ 「他是医生。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3687,8 +3687,8 @@
             {
               "id": "d9-3",
               "title": "Bài khóa 3: Hỏi nơi làm việc của con trai",
-              "audioUrl": "/media/hsk1/textbook/09-3.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/09-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-3.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/09-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -3840,7 +3840,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 9 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/09-3.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/09-3.mp3",
             "targetWords": [
               "在",
               "哪儿",
@@ -3885,7 +3885,7 @@
               "exampleHanzi": "桌子上有什么？",
               "examplePinyin": "Zhuōzi shàng yǒu shénme?",
               "exampleMeaning": "Trên bàn có cái gì?",
-              "audio": "/media/hsk1/textbook/10-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「桌子」 (zhuōzi) có 木 (Mộc), gắn liền với nghĩa \"Cái bàn\". Hãy đọc to câu ví dụ 「桌子上有什么？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3909,7 +3909,7 @@
               "exampleHanzi": "桌子上",
               "examplePinyin": "zhuōzi shàng",
               "exampleMeaning": "Trên bàn",
-              "audio": "/media/hsk1/textbook/10-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「上」 (shàng) có 一 (Nhất), gắn liền với nghĩa \"Trên\". Hãy đọc to câu ví dụ 「桌子上」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3933,7 +3933,7 @@
               "exampleHanzi": "一个电脑和一本书",
               "examplePinyin": "yí ge diànnǎo hé yì běn shū",
               "exampleMeaning": "Một chiếc máy tính và một quyển sách",
-              "audio": "/media/hsk1/textbook/10-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「电脑」 (diànnǎo) có 田 / 月, gắn liền với nghĩa \"Máy vi tính\". Hãy đọc to câu ví dụ 「一个电脑和一本书」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3957,7 +3957,7 @@
               "exampleHanzi": "我和你",
               "examplePinyin": "wǒ hé nǐ",
               "exampleMeaning": "Tôi và bạn",
-              "audio": "/media/hsk1/textbook/10-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「和」 (hé) có 口 (Khẩu), gắn liền với nghĩa \"Và\". Hãy đọc to câu ví dụ 「我和你」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -3981,7 +3981,7 @@
               "exampleHanzi": "我能坐这儿吗？",
               "examplePinyin": "Wǒ néng zuò zhèr ma?",
               "exampleMeaning": "Tôi có thể ngồi đây không?",
-              "audio": "/media/hsk1/textbook/10-4.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-4.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「能」 (néng) có 月 (Nguyệt), gắn liền với nghĩa \"Có thể (xin phép hoặc điều kiện cho phép)\". Hãy đọc to câu ví dụ 「我能坐这儿吗？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4005,7 +4005,7 @@
               "exampleHanzi": "请坐！",
               "examplePinyin": "Qǐng zuò!",
               "exampleMeaning": "Mời ngồi!",
-              "audio": "/media/hsk1/textbook/10-4.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-4.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「坐」 (zuò) có 土 (Thổ), gắn liền với nghĩa \"Ngồi\". Hãy đọc to câu ví dụ 「请坐！」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4025,8 +4025,8 @@
             {
               "id": "d10-1",
               "title": "Bài khóa 1: Đồ vật trên bàn",
-              "audioUrl": "/media/hsk1/textbook/10-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/10-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/10-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -4045,8 +4045,8 @@
             {
               "id": "d10-4",
               "title": "Bài khóa 4: Xin phép ngồi",
-              "audioUrl": "/media/hsk1/textbook/10-4.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/10-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-4.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/10-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -4120,7 +4120,7 @@
               "id": "q10-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 10-4.mp3 và chọn câu xin phép của nhân vật A:",
-              "audioUrl": "/media/hsk1/textbook/10-4.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-4.mp3",
               "options": [
                 "我能坐这儿吗？",
                 "桌子上有什么？",
@@ -4204,7 +4204,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 10 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/10-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/10-1.mp3",
             "targetWords": [
               "桌子",
               "上",
@@ -4249,7 +4249,7 @@
               "exampleHanzi": "现在几点？",
               "examplePinyin": "Xiànzài jǐ diǎn?",
               "exampleMeaning": "Bây giờ mấy giờ?",
-              "audio": "/media/hsk1/textbook/11-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「现在」 (xiànzài) có 王 / 土, gắn liền với nghĩa \"Bây giờ, hiện tại\". Hãy đọc to câu ví dụ 「现在几点？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4273,7 +4273,7 @@
               "exampleHanzi": "现在十点十分。",
               "examplePinyin": "Xiànzài shí diǎn shí fēn.",
               "exampleMeaning": "Bây giờ là 10 giờ 10 phút.",
-              "audio": "/media/hsk1/textbook/11-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「点」 (diǎn) có 灬 (Bốn chấm hỏa), gắn liền với nghĩa \"Giờ\". Hãy đọc to câu ví dụ 「现在十点十分。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4297,7 +4297,7 @@
               "exampleHanzi": "十点十分",
               "examplePinyin": "shí diǎn shí fēn",
               "exampleMeaning": "10 giờ 10 phút",
-              "audio": "/media/hsk1/textbook/11-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「分」 (fēn) có 刀 (Đao), gắn liền với nghĩa \"Phút\". Hãy đọc to câu ví dụ 「十点十分」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4321,7 +4321,7 @@
               "exampleHanzi": "中午十二点",
               "examplePinyin": "zhōngwǔ shí'èr diǎn",
               "exampleMeaning": "12 giờ trưa",
-              "audio": "/media/hsk1/textbook/11-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「中午」 (zhōngwǔ) có 丨, gắn liền với nghĩa \"Buổi trưa\". Hãy đọc to câu ví dụ 「中午十二点」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4345,7 +4345,7 @@
               "exampleHanzi": "什么时候？",
               "examplePinyin": "Shénme shíhou?",
               "exampleMeaning": "Khi nào / Lúc nào?",
-              "audio": "/media/hsk1/textbook/11-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「时候」 (shíhou) có 日 / 亻, gắn liền với nghĩa \"Lúc, khi\". Hãy đọc to câu ví dụ 「什么时候？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4369,7 +4369,7 @@
               "exampleHanzi": "爸爸什么时候回家？",
               "examplePinyin": "Bàba shénme shíhou huí jiā?",
               "exampleMeaning": "Khi nào bố về nhà?",
-              "audio": "/media/hsk1/textbook/11-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「回」 (huí) có 囗 (Vi), gắn liền với nghĩa \"Về, quay về\". Hãy đọc to câu ví dụ 「爸爸什么时候回家？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4393,7 +4393,7 @@
               "exampleHanzi": "看电影",
               "examplePinyin": "kàn diànyǐng",
               "exampleMeaning": "Xem phim",
-              "audio": "/media/hsk1/textbook/11-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「电影」 (diànyǐng) có 彡 (Sam), gắn liền với nghĩa \"Phim, điện ảnh\". Hãy đọc to câu ví dụ 「看电影」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4417,7 +4417,7 @@
               "exampleHanzi": "在北京住三天",
               "examplePinyin": "zài Běijīng zhù sān tiān",
               "exampleMeaning": "Ở Bắc Kinh 3 ngày",
-              "audio": "/media/hsk1/textbook/11-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「住」 (zhù) có 亻(Nhân đứng), gắn liền với nghĩa \"Ở, cư trú\". Hãy đọc to câu ví dụ 「在北京住三天」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4437,8 +4437,8 @@
             {
               "id": "d11-1",
               "title": "Bài khóa 1: Hỏi giờ và giờ ăn cơm trưa",
-              "audioUrl": "/media/hsk1/textbook/11-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/11-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/11-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -4469,8 +4469,8 @@
             {
               "id": "d11-2",
               "title": "Bài khóa 2: Khi nào bố về nhà",
-              "audioUrl": "/media/hsk1/textbook/11-2.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/11-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-2.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/11-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -4544,7 +4544,7 @@
               "id": "q11-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 11-1.mp3 và cho biết bây giờ là mấy giờ:",
-              "audioUrl": "/media/hsk1/textbook/11-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
               "options": [
                 "10 giờ 10 phút (十点十分)",
                 "12 giờ đúng (十二点)",
@@ -4648,7 +4648,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 11 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/11-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/11-1.mp3",
             "targetWords": [
               "现在",
               "点",
@@ -4693,7 +4693,7 @@
               "exampleHanzi": "北京的天气怎么样？",
               "examplePinyin": "Běijīng de tiānqì zěnmeyàng?",
               "exampleMeaning": "Thời tiết Bắc Kinh thế nào?",
-              "audio": "/media/hsk1/textbook/12-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「天气」 (tiānqì) có 大 / 气, gắn liền với nghĩa \"Thời tiết\". Hãy đọc to câu ví dụ 「北京的天气怎么样？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4717,7 +4717,7 @@
               "exampleHanzi": "你身体怎么样？",
               "examplePinyin": "Nǐ shēntǐ zěnmeyàng?",
               "exampleMeaning": "Sức khỏe của bạn thế nào?",
-              "audio": "/media/hsk1/textbook/12-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「怎么样」 (zěnmeyàng) có 心 / 木, gắn liền với nghĩa \"Như thế nào (hỏi tính chất, tình trạng)\". Hãy đọc to câu ví dụ 「你身体怎么样？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4741,7 +4741,7 @@
               "exampleHanzi": "太热了！",
               "examplePinyin": "Tài rè le!",
               "exampleMeaning": "Nóng quá rồi!",
-              "audio": "/media/hsk1/textbook/12-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「太」 (tài) có 大 (Đại), gắn liền với nghĩa \"Quá, lắm\". Hãy đọc to câu ví dụ 「太热了！」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4765,7 +4765,7 @@
               "exampleHanzi": "今天很热。",
               "examplePinyin": "Jīntiān hěn rè.",
               "exampleMeaning": "Hôm nay rất nóng.",
-              "audio": "/media/hsk1/textbook/12-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「热」 (rè) có 灬 (Bốn chấm hỏa), gắn liền với nghĩa \"Nóng\". Hãy đọc to câu ví dụ 「今天很热。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4789,7 +4789,7 @@
               "exampleHanzi": "不冷不热",
               "examplePinyin": "bù lěng bú rè",
               "exampleMeaning": "Không lạnh không nóng",
-              "audio": "/media/hsk1/textbook/12-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「冷」 (lěng) có 冫(Hai chấm băng), gắn liền với nghĩa \"Lạnh\". Hãy đọc to câu ví dụ 「不冷不热」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4813,7 +4813,7 @@
               "exampleHanzi": "今天下雨吗？",
               "examplePinyin": "Jīntiān xià yǔ ma?",
               "exampleMeaning": "Hôm nay có mưa không?",
-              "audio": "/media/hsk1/textbook/12-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「下雨」 (xià yǔ) có 雨 (Vũ), gắn liền với nghĩa \"Đổ mưa, trời mưa\". Hãy đọc to câu ví dụ 「今天下雨吗？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4837,7 +4837,7 @@
               "exampleHanzi": "我身体不太好。",
               "examplePinyin": "Wǒ shēntǐ bú tài hǎo.",
               "exampleMeaning": "Sức khỏe tôi không tốt lắm.",
-              "audio": "/media/hsk1/textbook/12-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「身体」 (shēntǐ) có 身 (Thân), gắn liền với nghĩa \"Cơ thể, sức khỏe\". Hãy đọc to câu ví dụ 「我身体不太好。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4861,7 +4861,7 @@
               "exampleHanzi": "多吃些水果，多喝水。",
               "examplePinyin": "Duō chī xiē shuǐguǒ, duō hē shuǐ.",
               "exampleMeaning": "Ăn nhiều hoa quả, uống nhiều nước.",
-              "audio": "/media/hsk1/textbook/12-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「水果」 (shuǐguǒ) có 水 / 木, gắn liền với nghĩa \"Hoa quả, trái cây\". Hãy đọc to câu ví dụ 「多吃些水果，多喝水。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -4881,8 +4881,8 @@
             {
               "id": "d12-1",
               "title": "Bài khóa 1: Hỏi thời tiết Bắc Kinh",
-              "audioUrl": "/media/hsk1/textbook/12-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/12-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/12-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -4956,7 +4956,7 @@
               "id": "q12-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 12-1.mp3 và cho biết thời tiết ngày mai như thế nào:",
-              "audioUrl": "/media/hsk1/textbook/12-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
               "options": [
                 "很好，不冷不热 (Rất đẹp, không lạnh không nóng)",
                 "太热了 (Quá nóng)",
@@ -5060,7 +5060,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 12 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/12-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/12-1.mp3",
             "targetWords": [
               "天气",
               "怎么样",
@@ -5105,7 +5105,7 @@
               "exampleHanzi": "喂，你在做什么呢？",
               "examplePinyin": "Wèi, nǐ zài zuò shénme ne?",
               "exampleMeaning": "Alô, bạn đang làm gì thế?",
-              "audio": "/media/hsk1/textbook/13-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「喂」 (wèi) có 口 (Khẩu), gắn liền với nghĩa \"Alô (khi nghe điện thoại)\". Hãy đọc to câu ví dụ 「喂，你在做什么呢？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5129,7 +5129,7 @@
               "exampleHanzi": "我也喜欢看书。",
               "examplePinyin": "Wǒ yě xǐhuan kàn shū.",
               "exampleMeaning": "Tôi cũng thích đọc sách.",
-              "audio": "/media/hsk1/textbook/13-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「也」 (yě) có 乛, gắn liền với nghĩa \"Cũng\". Hãy đọc to câu ví dụ 「我也喜欢看书。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5153,7 +5153,7 @@
               "exampleHanzi": "他在学习汉语呢。",
               "examplePinyin": "Tā zài xuéxí Hànyǔ ne.",
               "exampleMeaning": "Anh ấy đang học tiếng Hán đấy.",
-              "audio": "/media/hsk1/textbook/13-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「学习」 (xuéxí) có 子 / 习, gắn liền với nghĩa \"Học tập\". Hãy đọc to câu ví dụ 「他在学习汉语呢。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5177,7 +5177,7 @@
               "exampleHanzi": "我在睡觉呢。",
               "examplePinyin": "Wǒ zài shuìjiào ne.",
               "exampleMeaning": "Tôi đang ngủ mà.",
-              "audio": "/media/hsk1/textbook/13-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「睡觉」 (shuìjiào) có 目 (Mục), gắn liền với nghĩa \"Ngủ\". Hãy đọc to câu ví dụ 「我在睡觉呢。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5201,7 +5201,7 @@
               "exampleHanzi": "我不喜欢看电视。",
               "examplePinyin": "Wǒ bù xǐhuan kàn diànshì.",
               "exampleMeaning": "Tôi không thích xem tivi.",
-              "audio": "/media/hsk1/textbook/13-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「电视」 (diànshì) có 田 / 礻, gắn liền với nghĩa \"TiVi, truyền hình\". Hãy đọc to câu ví dụ 「我不喜欢看电视。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5225,7 +5225,7 @@
               "exampleHanzi": "我喜欢看电影。",
               "examplePinyin": "Wǒ xǐhuan kàn diànyǐng.",
               "exampleMeaning": "Tôi thích xem phim.",
-              "audio": "/media/hsk1/textbook/13-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「喜欢」 (xǐhuan) có 口 / 欠, gắn liền với nghĩa \"Thích\". Hãy đọc to câu ví dụ 「我喜欢看电影。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5245,8 +5245,8 @@
             {
               "id": "d13-1",
               "title": "Bài khóa 1: Gọi điện hỏi bạn đang làm gì",
-              "audioUrl": "/media/hsk1/textbook/13-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/13-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/13-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -5320,7 +5320,7 @@
               "id": "q13-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 13-1.mp3 và cho biết David (大卫) đang làm gì:",
-              "audioUrl": "/media/hsk1/textbook/13-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-1.mp3",
               "options": [
                 "在学做中国菜呢 (Đang học nấu món Trung)",
                 "在看书呢 (Đang đọc sách)",
@@ -5404,7 +5404,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 13 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/13-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/13-1.mp3",
             "targetWords": [
               "喂",
               "也",
@@ -5449,7 +5449,7 @@
               "exampleHanzi": "买一点儿东西",
               "examplePinyin": "mǎi yìdiǎnr dōngxi",
               "exampleMeaning": "Mua một chút đồ",
-              "audio": "/media/hsk1/textbook/14-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「东西」 (dōngxi) có 一 / 西, gắn liền với nghĩa \"Đồ đạc, thứ, đồ vật\". Hãy đọc to câu ví dụ 「买一点儿东西」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5473,7 +5473,7 @@
               "exampleHanzi": "一个苹果和一点儿水",
               "examplePinyin": "yí ge píngguǒ hé yìdiǎnr shuǐ",
               "exampleMeaning": "Một quả táo và một chút nước",
-              "audio": "/media/hsk1/textbook/14-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「一点儿」 (yìdiǎnr) có 一 / 灬, gắn liền với nghĩa \"Một chút, một ít\". Hãy đọc to câu ví dụ 「一个苹果和一点儿水」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5497,7 +5497,7 @@
               "exampleHanzi": "我买了一个苹果。",
               "examplePinyin": "Wǒ mǎile yí ge píngguǒ.",
               "exampleMeaning": "Tôi đã mua một quả táo.",
-              "audio": "/media/hsk1/textbook/14-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「苹果」 (píngguǒ) có 艹 (Thảo đầu), gắn liền với nghĩa \"Quả táo\". Hãy đọc to câu ví dụ 「我买了一个苹果。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5521,7 +5521,7 @@
               "exampleHanzi": "你看见张先生了吗？",
               "examplePinyin": "Nǐ kànjiàn Zhāng xiānsheng le ma?",
               "exampleMeaning": "Bạn có nhìn thấy ông Trương không?",
-              "audio": "/media/hsk1/textbook/14-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「看见」 (kànjiàn) có 目 / 见, gắn liền với nghĩa \"Nhìn thấy\". Hãy đọc to câu ví dụ 「你看见张先生了吗？」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5545,7 +5545,7 @@
               "exampleHanzi": "他去学开车了。",
               "examplePinyin": "Tā qù xué kāi chē le.",
               "exampleMeaning": "Ông ấy đi học lái xe rồi.",
-              "audio": "/media/hsk1/textbook/14-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「开车」 (kāi chē) có 车 (Xa), gắn liền với nghĩa \"Lái xe\". Hãy đọc to câu ví dụ 「他去学开车了。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5569,7 +5569,7 @@
               "exampleHanzi": "她买了不少衣服。",
               "examplePinyin": "Tā mǎile bù shǎo yīfu.",
               "exampleMeaning": "Cô ấy đã mua không ít quần áo.",
-              "audio": "/media/hsk1/textbook/14-4.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-4.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「衣服」 (yīfu) có 衣 (Y), gắn liền với nghĩa \"Quần áo\". Hãy đọc to câu ví dụ 「她买了不少衣服。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5593,7 +5593,7 @@
               "exampleHanzi": "不少衣服",
               "examplePinyin": "bù shǎo yīfu",
               "exampleMeaning": "Khá nhiều quần áo",
-              "audio": "/media/hsk1/textbook/14-4.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-4.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「不少」 (bù shǎo) có 小 (Tiểu), gắn liền với nghĩa \"Không ít, khá nhiều\". Hãy đọc to câu ví dụ 「不少衣服」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5617,7 +5617,7 @@
               "exampleHanzi": "我们都是中国人。",
               "examplePinyin": "Wǒmen dōu shì Zhōngguórén.",
               "exampleMeaning": "Chúng tôi đều là người Trung Quốc.",
-              "audio": "/media/hsk1/textbook/14-4.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-4.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「都」 (dōu) có 阝(Ấp), gắn liền với nghĩa \"Đều, tất cả\". Hãy đọc to câu ví dụ 「我们都是中国人。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5637,8 +5637,8 @@
             {
               "id": "d14-1",
               "title": "Bài khóa 1: Hỏi bạn vừa đi mua gì",
-              "audioUrl": "/media/hsk1/textbook/14-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/14-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/14-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -5712,7 +5712,7 @@
               "id": "q14-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 14-1.mp3 và cho biết sáng hôm qua nhân vật B đã mua gì:",
-              "audioUrl": "/media/hsk1/textbook/14-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-1.mp3",
               "options": [
                 "一点儿苹果 (Một ít táo)",
                 "不少衣服 (Khá nhiều quần áo)",
@@ -5816,7 +5816,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 14 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/14-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/14-1.mp3",
             "targetWords": [
               "东西",
               "一点儿",
@@ -5860,7 +5860,7 @@
               "exampleHanzi": "很高兴认识你！",
               "examplePinyin": "Hěn gāoxìng rènshi nǐ!",
               "exampleMeaning": "Rất vui được làm quen với bạn!",
-              "audio": "/media/hsk1/textbook/15-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「认识」 (rènshi) có 讠(Ngôn), gắn liền với nghĩa \"Quen biết\". Hãy đọc to câu ví dụ 「很高兴认识你！」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5884,7 +5884,7 @@
               "exampleHanzi": "2011年9月",
               "examplePinyin": "èr líng yī yī nián jiǔ yuè",
               "exampleMeaning": "Tháng 9 năm 2011",
-              "audio": "/media/hsk1/textbook/15-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「年」 (nián) có 干 (Can), gắn liền với nghĩa \"Năm\". Hãy đọc to câu ví dụ 「2011年9月」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5908,7 +5908,7 @@
               "exampleHanzi": "我们在大学认识的。",
               "examplePinyin": "Wǒmen zài dàxué rènshi de.",
               "exampleMeaning": "Chúng tôi quen nhau ở trường đại học.",
-              "audio": "/media/hsk1/textbook/15-1.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-1.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「大学」 (dàxué) có 大 / 子, gắn liền với nghĩa \"Đại học\". Hãy đọc to câu ví dụ 「我们在大学认识的。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5932,7 +5932,7 @@
               "exampleHanzi": "去饭店",
               "examplePinyin": "qù fàndiàn",
               "exampleMeaning": "Đi tới khách sạn",
-              "audio": "/media/hsk1/textbook/15-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「饭店」 (fàndiàn) có 饣/ 广, gắn liền với nghĩa \"Khách sạn, nhà hàng lớn\". Hãy đọc to câu ví dụ 「去饭店」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5956,7 +5956,7 @@
               "exampleHanzi": "坐出租车",
               "examplePinyin": "zuò chūzūchē",
               "exampleMeaning": "Đi bằng xe taxi",
-              "audio": "/media/hsk1/textbook/15-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「出租车」 (chūzūchē) có 车 (Xa), gắn liền với nghĩa \"Xe taxi\". Hãy đọc to câu ví dụ 「坐出租车」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -5980,7 +5980,7 @@
               "exampleHanzi": "我和他一起来的。",
               "examplePinyin": "Wǒ hé tā yìqǐ lái de.",
               "exampleMeaning": "Tôi và anh ấy cùng nhau đến.",
-              "audio": "/media/hsk1/textbook/15-2.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-2.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「一起」 (yìqǐ) có 走 (Tẩu), gắn liền với nghĩa \"Cùng nhau\". Hãy đọc to câu ví dụ 「我和他一起来的。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -6004,7 +6004,7 @@
               "exampleHanzi": "很高兴认识你！",
               "examplePinyin": "Hěn gāoxìng rènshi nǐ!",
               "exampleMeaning": "Rất vui được quen biết bạn!",
-              "audio": "/media/hsk1/textbook/15-3.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-3.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「高兴」 (gāoxìng) có 高 (Cao), gắn liền với nghĩa \"Vui vẻ, phấn khởi\". Hãy đọc to câu ví dụ 「很高兴认识你！」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -6028,7 +6028,7 @@
               "exampleHanzi": "我是坐飞机来的。",
               "examplePinyin": "Wǒ shì zuò fēijī lái de.",
               "exampleMeaning": "Tôi đi máy bay đến đây.",
-              "audio": "/media/hsk1/textbook/15-4.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-4.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「飞机」 (fēijī) có 飞 / 木, gắn liền với nghĩa \"Máy bay\". Hãy đọc to câu ví dụ 「我是坐飞机来的。」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -6048,8 +6048,8 @@
             {
               "id": "d15-1",
               "title": "Bài khóa 1: Hỏi quen nhau từ khi nào",
-              "audioUrl": "/media/hsk1/textbook/15-1.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/15-1.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-1.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/15-1.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -6080,8 +6080,8 @@
             {
               "id": "d15-4",
               "title": "Bài khóa 4: Đi máy bay đến Bắc Kinh",
-              "audioUrl": "/media/hsk1/textbook/15-4.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/15-2.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-4.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/15-2.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -6143,7 +6143,7 @@
               "id": "q15-1",
               "type": "listening_choice",
               "prompt": "Nghe băng 15-4.mp3 và cho biết nhân vật B đến Bắc Kinh bằng gì:",
-              "audioUrl": "/media/hsk1/textbook/15-4.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-4.mp3",
               "options": [
                 "坐飞机来的 (Đi máy bay đến)",
                 "坐出租车来的 (Đi taxi đến)",
@@ -6267,7 +6267,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 15 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/textbook/15-1.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/textbook/15-1.mp3",
             "targetWords": [
               "认识",
               "年",
@@ -6308,7 +6308,7 @@
               "exampleHanzi": "祝贺你通过HSK一级！",
               "examplePinyin": "Zhùhè nǐ tōngguò HSK yī jí!",
               "exampleMeaning": "Chúc mừng bạn vượt qua kỳ thi HSK 1!",
-              "audio": "/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
+              "audio": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
               "mnemonic": "💡 Mẹo nhớ nhanh: Chữ 「汉语」 (Hànyǔ) có 氵/ 讠, gắn liền với nghĩa \"Tiếng Hán (Tổng ôn 150 từ HSK 1)\". Hãy đọc to câu ví dụ 「祝贺你通过HSK一级！」 3 lần để nhớ phản xạ!",
               "moreExamples": [
                 {
@@ -6328,8 +6328,8 @@
             {
               "id": "d16-1",
               "title": "Băng Ghi Âm Đề Thi Thử HSK 1 Chuẩn Hanban (16 HSK（一级）模拟试卷.mp3)",
-              "audioUrl": "/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
-              "workbookAudioUrl": "/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
+              "workbookAudioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
               "lines": [
                 {
                   "speaker": "A",
@@ -6385,7 +6385,7 @@
               "id": "q16-1",
               "type": "listening_choice",
               "prompt": "Bấm phát băng Đề Thi Thử HSK 1 (16 HSK（一级）模拟试卷.mp3) để kiểm tra âm thanh phòng thi và chọn khẩu hiệu mở đầu của giám khảo:",
-              "audioUrl": "/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
+              "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
               "options": [
                 "大家好！欢迎参加HSK（一级）考试。",
                 "今天天气很好，不冷不热。",
@@ -6419,7 +6419,7 @@
           },
           "listeningDictation": {
             "prompt": "🎧 Nghe băng ghi âm gốc của Bài 16 (có nút nghe chậm 0.75x cho người mới) và bấm chọn các từ xuất hiện trong bài:",
-            "audioUrl": "/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
+            "audioUrl": "https://cdn.cinahsk.edu.vn/media/hsk1/workbook/16 HSK（一级）模拟试卷.mp3",
             "targetWords": [
               "汉语"
             ],
