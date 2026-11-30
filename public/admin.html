@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinaHSK Quản Trị Viên — Quản Lý Học Viên & Biên Tập Học Liệu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- THANH ĐỈNH QUẢN TRỊ VIÊN -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="cinnabar-seal"><span>管理</span></div>
+      <div>
+        <div class="brand-title">CinaHSK Quản Trị Viên</div>
+        <div class="brand-subtitle">Quản Lý Học Viên • Kho /books • Biên Tập Bài Học Trực Quan</div>
+      </div>
+    </div>
+
+    <div id="admin-topbar-actions" class="gamification-stats hidden">
+      <a href="/" target="_blank" class="btn btn-outline-ink btn-sm" style="text-decoration:none;">
+        👁️ Xem Phòng Học Frontend
+      </a>
+      <button class="btn btn-cinnabar btn-sm" onclick="logoutSuperAdmin()">
+        🚪 Đăng Xuất
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container single-column-layout" style="max-width:1400px;">
+    <!-- MÀN HÌNH ĐĂNG NHẬP BẢO MẬT (KHÔNG LƯU SẴN USER/PASS TRÊN FRONTEND) -->
+    <div id="super-admin-lock-screen" class="paper-card" style="max-width:430px;margin:52px auto;padding:32px;">
+      <div class="cinnabar-seal" style="margin:0 auto 14px;"><span>密</span></div>
+      <h2 style="text-align:center;font-family:'Noto Serif SC',serif;margin-bottom:20px;">Đăng Nhập Quản Trị Viên</h2>
+
+      <div class="form-group">
+        <label>Tài khoản Quản trị:</label>
+        <input type="text" id="admin-login-user" class="form-control" autocomplete="username" placeholder="Nhập tài khoản quản trị" />
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu:</label>
+        <input type="password" id="admin-login-pass" class="form-control" autocomplete="current-password" placeholder="Nhập mật khẩu bảo mật" onkeydown="if(event.key==='Enter') loginSuperAdmin()" />
+      </div>
+      <button class="btn btn-cinnabar btn-block" onclick="loginSuperAdmin()">
+        🔐 Đăng Nhập
+      </button>
+      <div id="admin-login-error" class="speech-feedback hidden" style="border-color:var(--cinnabar);color:var(--cinnabar);background:var(--cinnabar-soft);"></div>
+    </div>
+
+    <!-- BẢNG ĐIỀU KHIỂN CHÍNH SAU KHI XÁC THỰC -->
+    <div id="super-admin-dashboard" class="hidden">
+      <!-- 4 THẺ CHỈ SỐ TỔNG QUAN -->
+      <div class="admin-kpi-grid">
+        <div class="paper-card kpi-card">
+          <span class="hud-label">Tổng số học viên</span>
+          <strong id="kpi-total-students" class="kpi-value">1</strong>
+        </div>
+        <div class="paper-card kpi-card">
+          <span class="hud-label">Tổng thời lượng học</span>
+          <strong id="kpi-total-minutes" class="kpi-value" style="color:var(--cinnabar);">46 phút</strong>
+        </div>
+        <div class="paper-card kpi-card">
+          <span class="hud-label">Khóa học đang hoạt động</span>
+          <strong id="kpi-total-courses" class="kpi-value" style="color:var(--jade);">1</strong>
+        </div>
+        <div class="paper-card kpi-card">
+          <span class="hud-label">Bộ tài liệu trong /books</span>
+          <strong id="kpi-total-books" class="kpi-value">1</strong>
+        </div>
+      </div>
+
+      <!-- THANH ĐIỀU HƯỚNG 4 PHÂN HỆ BACKEND -->
+      <nav class="stage-tabs" style="grid-template-columns:repeat(4,1fr);margin-bottom:22px;">
+        <button class="stage-tab active" data-atab="students" onclick="switchAdminTab('students')">
+          👥 1. Quản Lý Học Viên & Thời Lượng
+        </button>
+        <button class="stage-tab" data-atab="books" onclick="switchAdminTab('books')">
+          📂 2. Kho /books & Tạo Khóa Học AI
+        </button>
+        <button class="stage-tab" data-atab="editor" onclick="switchAdminTab('editor')">
+          ✍️ 3. Kiểm Duyệt & Biên Tập Bài Học
+        </button>
+        <button class="stage-tab" data-atab="storage" onclick="switchAdminTab('storage')">
+          ☁️ 4. Cloudflare R2 & WordPress Sync
+        </button>
+      </nav>
+
+      <!-- TAB 1: HỆ THỐNG KIỂM SOÁT THÔNG TIN HỌC VIÊN & THỜI LƯỢNG HỌC -->
+      <section id="admin-tab-students" class="stage-panel active">
+        <div class="stage-toolbar">
+          <strong>Danh Sách Học Viên, Xác Thực SĐT & Thời Lượng Học Thực Tế</strong>
+          <button class="btn btn-outline-ink btn-sm" onclick="loadAdminOverview()">
+            🔄 Làm mới
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Học Viên / Email</th>
+                <th>Số Điện Thoại</th>
+                <th>Xác Thực Gọi Điện</th>
+                <th>Trình Độ</th>
+                <th>Thời Lượng Học</th>
+                <th>Điểm TB</th>
+                <th>Bài Hoàn Thành</th>
+                <th>Trạng Thái</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-students-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="student-detail-panel" class="paper-card hidden" style="margin-top:20px;background:var(--paper-inner);">
+          <div class="card-header">
+            <h3 id="detail-student-title">Chi Tiết Học Viên</h3>
+            <button class="btn btn-outline-ink btn-sm" onclick="document.getElementById('student-detail-panel').classList.add('hidden')">Đóng ✕</button>
+          </div>
+          <div class="editor-grid">
+            <div>
+              <input type="hidden" id="edit-stu-id" />
+              <div class="form-group">
+                <label>Số điện thoại liên hệ:</label>
+                <input type="text" id="edit-stu-phone" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Trạng thái gọi điện xác thực:</label>
+                <select id="edit-stu-phone-verified" class="form-control">
+                  <option value="pending_call">⏳ Chờ gọi điện xác thực (Chỉ học thử Bài 1)</option>
+                  <option value="verified">✓ Đã gọi điện xác thực (Mở toàn bộ bài học)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Trình độ học:</label>
+                <select id="edit-stu-level" class="form-control">
+                  <option value="HSK 1">HSK 1</option>
+                  <option value="HSK 2">HSK 2</option>
+                  <option value="HSK 3">HSK 3</option>
+                  <option value="HSK 4">HSK 4</option>
+                  <option value="HSK 5">HSK 5</option>
+                  <option value="HSK 6">HSK 6</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Thời lượng học tích lũy (Phút):</label>
+                <input type="number" id="edit-stu-minutes" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Điểm kinh nghiệm (XP):</label>
+                <input type="number" id="edit-stu-xp" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Trạng thái tài khoản:</label>
+                <select id="edit-stu-status" class="form-control">
+                  <option value="active">Đang hoạt động (Active)</option>
+                  <option value="suspended">Tạm khóa (Suspended)</option>
+                </select>
+              </div>
+              <button class="btn btn-cinnabar btn-block" onclick="saveStudentControlChanges()">
+                💾 Lưu Cập Nhật Học Viên
+              </button>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Nhật Ký Hoạt Động & Thời Lượng Chi Tiết:</label>
+              <div id="detail-student-history" class="raw-files-summary" style="max-height:280px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUẢN LÝ KHO /BOOKS (CHO PHÉP ĐỔI TÊN / XÓA THƯ MỤC & FILE LẺ) + TẠO KHÓA HỌC AI -->
+      <section id="admin-tab-books" class="stage-panel">
+        <div class="admin-grid">
+          <!-- Cột Trái: Quản lý, Đổi tên, Xóa dọn dẹp thư mục trong /books -->
+          <div class="paper-card" style="margin-bottom:0;">
+            <div class="card-header">
+              <h3>Quản Lý & Dọn Dẹp Thư Mục <code>/books</code></h3>
+              <span class="badge-ink">Sửa / Xóa / Giải nén</span>
+            </div>
+
+            <div id="books-directory-list" style="margin-bottom:18px;"></div>
+
+            <div style="border-top:1px dashed var(--paper-border-strong);padding-top:14px;">
+              <h4 style="font-size:15px;margin-bottom:10px;">📦 Tải Lên & Giải Nén Thư Mục Học Liệu Mới (<code>.zip</code>)</h4>
+              <div class="form-group">
+                <label>Đặt tên thư mục trong <code>/books</code>:</label>
+                <input type="text" id="zip-folder-name" class="form-control" placeholder="VD: HSK2_Giao_Trinh" />
+              </div>
+              <div class="form-group">
+                <label>Chọn file <code>.zip</code> (chứa PDF + MP3):</label>
+                <input type="file" id="zip-file-input" accept=".zip" class="form-control" />
+              </div>
+              <button class="btn btn-ink btn-block" onclick="uploadAndExtractBookZip()">
+                📦 Upload & Giải Nén Vào /books
+              </button>
+              <div id="zip-upload-log" class="ai-log-box hidden"></div>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Tạo Khóa Học Mới Từ /books -->
+          <div class="paper-card" style="margin-bottom:0;">
+            <div class="card-header">
+              <h3>Tạo Khóa Học Mới Từ <code>/books</code></h3>
+              <span class="badge-cinnabar">AI Generator</span>
+            </div>
+            <div class="form-group">
+              <label>Chọn thư mục nguồn trong <code>/books</code>:</label>
+              <select id="create-course-book-source" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Cấp độ khóa học:</label>
+              <select id="create-course-level" class="form-control">
+                <option value="HSK 1">HSK 1</option>
+                <option value="HSK 2">HSK 2</option>
+                <option value="HSK 3">HSK 3</option>
+                <option value="HSK 4">HSK 4</option>
+                <option value="HSK 5">HSK 5</option>
+                <option value="HSK 6">HSK 6</option>
+                <option value="Bộ Đề Thi HSK">Bộ Đề Thi Kiểm Tra Trình Độ</option>
+                <option value="Giáo Trình Riêng">Giáo Trình Tự Biên Soạn</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tên Khóa Học:</label>
+              <input type="text" id="create-course-title" class="form-control" placeholder="Nhập tên khóa học..." />
+            </div>
+            <div class="form-group">
+              <label>Link Video Giáo Viên (Tùy chọn):</label>
+              <input type="url" id="create-course-video" class="form-control" placeholder="https://cdn.cinahsk.com/video.mp4" />
+            </div>
+            <button class="btn btn-cinnabar btn-block" onclick="createCourseFromBook()">
+              ⚡ Sinh Nội Dung Bài Học & Mở Trình Biên Tập
+            </button>
+            <div id="create-course-log" class="ai-log-box hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TRÌNH BIÊN TẬP BÀI HỌC TRỰC QUAN 100% CHO GIÁO VIÊN (KHÔNG DÙNG CODE JSON) -->
+      <section id="admin-tab-editor" class="stage-panel">
+        <div class="editor-top-bar">
+          <div class="form-group" style="flex:1;margin-bottom:0;">
+            <label>Chọn Bài Học cần Xem lại & Chỉnh sửa:</label>
+            <select id="editor-lesson-select" class="form-control" onchange="loadLessonIntoEditor()"></select>
+          </div>
+          <button class="btn btn-cinnabar" onclick="saveEditedLesson()">
+            💾 Lưu Toàn Bộ Chỉnh Sửa & Xuất Bản
+          </button>
+        </div>
+
+        <div id="editor-save-log" class="speech-feedback hidden" style="margin-bottom:16px;"></div>
+
+        <!-- PHẦN A: THÔNG TIN CHUNG & VIDEO BÀI GIẢNG -->
+        <div class="paper-card" style="background:var(--paper-inner);margin-bottom:18px;">
+          <h3 style="font-size:16px;margin-bottom:12px;color:var(--cinnabar);">📌 1. Thông Tin Bài Học & Video Giáo Viên Giảng Bài</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Tiêu đề Chữ Hán:</label>
+              <input type="text" id="edit-lesson-title" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Phiên âm Pinyin:</label>
+              <input type="text" id="edit-lesson-pinyin" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Nghĩa Tiếng Việt:</label>
+              <input type="text" id="edit-lesson-vn" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Điểm thưởng hoàn thành (XP):</label>
+              <input type="number" id="edit-lesson-xp" class="form-control" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>🎬 Link Video Giáo Viên (MP4 / YouTube Embed):</label>
+              <input type="url" id="edit-lesson-video" class="form-control" placeholder="https://..." />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>🐼 Lời dẫn mở đầu bài học (Gợi hứng thú cho học viên):</label>
+              <input type="text" id="edit-lesson-hook" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>📝 Ghi chú của Giáo viên dưới Video:</label>
+              <input type="text" id="edit-lesson-notes" class="form-control" />
+            </div>
+          </div>
+        </div>
+
+        <!-- THANH CHỌN PHẦN NỘI DUNG CẦN SỬA TRỰC QUAN -->
+        <div class="visual-editor-subtabs">
+          <button type="button" class="mode-pill active" data-vetab="vocab" onclick="switchVisualEditorSubtab('vocab')">
+            🔤 Từ Vựng & Mẹo Nhớ (<span id="ve-count-vocab">0</span>)
+          </button>
+          <button type="button" class="mode-pill" data-vetab="dialogues" onclick="switchVisualEditorSubtab('dialogues')">
+            🎧 Hội Thoại & File Nghe (<span id="ve-count-dialogues">0</span>)
+          </button>
+          <button type="button" class="mode-pill" data-vetab="slides" onclick="switchVisualEditorSubtab('slides')">
+            📜 Thẻ Ngữ Pháp (<span id="ve-count-slides">0</span>)
+          </button>
+          <button type="button" class="mode-pill" data-vetab="reading" onclick="switchVisualEditorSubtab('reading')">
+            📖 Truyện Đọc Hiểu & Viết Câu
+          </button>
+          <button type="button" class="mode-pill" data-vetab="writing" onclick="switchVisualEditorSubtab('writing')">
+            🖌️ Chữ Hán Tập Viết (<span id="ve-count-writing">0</span>)
+          </button>
+          <button type="button" class="mode-pill" data-vetab="quizzes" onclick="switchVisualEditorSubtab('quizzes')">
+            🏆 Câu Hỏi Kiểm Tra (<span id="ve-count-quizzes">0</span>)
+          </button>
+        </div>
+
+        <!-- KHUNG 1: BIÊN TẬP TỪ VỰNG TRỰC QUAN -->
+        <div id="ve-panel-vocab" class="ve-subpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong>Danh sách Từ vựng, Mẹo nhớ & Câu ví dụ trong bài:</strong>
+            <button type="button" class="btn btn-bamboo btn-sm" onclick="addVisualVocabCard()">
+              ➕ Thêm Từ Vựng Mới
+            </button>
+          </div>
+          <div id="ve-vocab-list" class="ve-cards-stack"></div>
+        </div>
+
+        <!-- KHUNG 2: BIÊN TẬP HỘI THOẠI & BĂNG GHI ÂM -->
+        <div id="ve-panel-dialogues" class="ve-subpanel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong>Các đoạn Hội thoại & Đường dẫn File MP3:</strong>
+            <button type="button" class="btn btn-bamboo btn-sm" onclick="addVisualDialogueCard()">
+              ➕ Thêm Đoạn Hội Thoại Mới
+            </button>
+          </div>
+          <div id="ve-dialogues-list" class="ve-cards-stack"></div>
+        </div>
+
+        <!-- KHUNG 3: BIÊN TẬP NGỮ PHÁP TRỰC QUAN -->
+        <div id="ve-panel-slides" class="ve-subpanel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong>Danh sách Thẻ Ngữ pháp & Mẹo ghi nhớ:</strong>
+            <button type="button" class="btn btn-bamboo btn-sm" onclick="addVisualSlideCard()">
+              ➕ Thêm Điểm Ngữ Pháp Mới
+            </button>
+          </div>
+          <div id="ve-slides-list" class="ve-cards-stack"></div>
+        </div>
+
+        <!-- KHUNG 4: BIÊN TẬP TRUYỆN ĐỌC HIỂU & BÀI TẬP VIẾT CÂU -->
+        <div id="ve-panel-reading" class="ve-subpanel hidden">
+          <div id="ve-reading-story-form"></div>
+        </div>
+
+        <!-- KHUNG 5: BIÊN TẬP CHỮ HÁN TẬP VIẾT -->
+        <div id="ve-panel-writing" class="ve-subpanel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong>Danh sách Chữ Hán đưa vào bảng Tập viết bút lông:</strong>
+            <button type="button" class="btn btn-bamboo btn-sm" onclick="addVisualWritingChar()">
+              ➕ Thêm Chữ Hán Tập Viết
+            </button>
+          </div>
+          <div id="ve-writing-list" class="ve-cards-grid-small"></div>
+        </div>
+
+        <!-- KHUNG 6: BIÊN TẬP CÂU HỎI KIỂM TRA (QUIZ) -->
+        <div id="ve-panel-quizzes" class="ve-subpanel hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong>Danh sách Câu hỏi Kiểm tra cuối bài:</strong>
+            <button type="button" class="btn btn-bamboo btn-sm" onclick="addVisualQuizCard()">
+              ➕ Thêm Câu Hỏi Kiểm Tra
+            </button>
+          </div>
+          <div id="ve-quizzes-list" class="ve-cards-stack"></div>
+        </div>
+
+        <div style="margin-top:20px;text-align:right;">
+          <button class="btn btn-cinnabar" style="padding:13px 28px;font-size:15px;" onclick="saveEditedLesson()">
+            💾 Lưu Toàn Bộ Chỉnh Sửa & Xuất Bản Bài Học
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: CLOUDFLARE R2 & ĐỒNG BỘ WORDPRESS -->
+      <section id="admin-tab-storage" class="stage-panel">
+        <div class="admin-grid">
+          <div>
+            <div class="form-group">
+              <label>Cloudflare R2 Bucket Name:</label>
+              <input type="text" id="r2-bucket-name" class="form-control" value="hsk-learning-storage" />
+            </div>
+            <div class="form-group">
+              <label>Cloudflare R2 Public CDN Domain:</label>
+              <input type="url" id="r2-cdn-url" class="form-control" value="https://cdn.cinahsk.com" />
+            </div>
+          </div>
+          <div>
+            <div class="form-group">
+              <label>Website WordPress nhận đồng bộ:</label>
+              <input type="url" id="admin-wp-url" class="form-control" value="http://cinahsk.local" />
+            </div>
+            <div class="form-group">
+              <label>Shortcode nhúng trên WordPress:</label>
+              <input type="text" class="form-control code-textarea" value='[hsk_academy_portal course="hsk1" require_login="true"]' readonly />
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-bamboo btn-block" onclick="syncToWordPress()">
+          ☁️ Lưu Cấu Hình & Đồng Bộ Sang WordPress
+        </button>
+        <div id="wp-sync-status" class="ai-log-box hidden"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

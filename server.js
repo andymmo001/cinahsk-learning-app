@@ -1,0 +1,987 @@
+const http = require('http');
+const https = require('https');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const url = require('url');
+const { execFileSync } = require('child_process');
+
+const PORT = process.env.PORT || 3000;
+const ROOT_DIR = __dirname;
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT_DIR, 'data');
+const BOOKS_DIR = process.env.BOOKS_DIR ? path.resolve(process.env.BOOKS_DIR) : path.join(ROOT_DIR, 'books');
+const HSK1_RAW_DIR = path.join(ROOT_DIR, 'HSK1');
+
+// Bảo mật Super Admin (1 User Toàn Quyền duy nhất tại /quantrivien)
+const SUPER_ADMIN_USER = process.env.ADMIN_USERNAME || 'cinahsk_master';
+const SUPER_ADMIN_PASS = process.env.ADMIN_PASSWORD_HASH || 'CinaHSK@2026#Secure';
+const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'hsk_super_admin_jwt_secret_2026';
+const WP_SHARED_SECRET = process.env.WP_WEBHOOK_SECRET || 'hsk_super_secret_bridge_key_2026';
+
+const loginAttempts = new Map();
+
+fs.mkdirSync(path.join(DATA_DIR, 'courses'), { recursive: true });
+fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
+fs.mkdirSync(path.join(DATA_DIR, 'users'), { recursive: true });
+fs.mkdirSync(BOOKS_DIR, { recursive: true });
+
+const COURSES_FILE = path.join(DATA_DIR, 'courses', 'hsk1.json');
+const SETTINGS_FILE = path.join(DATA_DIR, 'sync_settings.json');
+
+if (!fs.existsSync(SETTINGS_FILE)) {
+  fs.writeFileSync(SETTINGS_FILE, JSON.stringify({
+    wpSiteUrl: process.env.WP_SITE_URL || 'http://cinahsk.local',
+    autoSyncEnabled: true,
+    requireAuthInProduction: false,
+    r2Config: {
+      accountId: process.env.R2_ACCOUNT_ID || '',
+      bucketName: process.env.R2_BUCKET_NAME || 'hsk-learning-storage',
+      publicCdnUrl: process.env.R2_PUBLIC_CDN_URL || 'https://cdn.cinahsk.com',
+      enabled: true
+    },
+    lastSyncAt: null,
+    lastSyncStatus: 'Đã kết nối http://cinahsk.local'
+  }, null, 2), 'utf8');
+}
+
+function getUserProfile(userId = 'demo_student', userName = 'Học Viên HSK', userEmail = 'hocvien@cinahsk.local', userPhone = '0912345678') {
+  const safeId = String(userId).replace(/[^a-zA-Z0-9_-]/g, '') || 'demo_student';
+  const file = path.join(DATA_DIR, 'users', `${safeId}.json`);
+  if (!fs.existsSync(file)) {
+    const initial = {
+      userId: safeId,
+      wpUserId: 1,
+      studentName: userName || 'Học Viên HSK',
+      email: userEmail,
+      phone: userPhone || '0912345678',
+      phoneVerified: 'pending_call',
+      accountStatus: 'active',
+      selectedLevel: 'HSK 1',
+      xp: 340,
+      streakDays: 5,
+      levelTitle: 'Thư Sinh Nhập Môn',
+      totalStudySeconds: 2760,
+      averageScore: 95,
+      completedLessons: ['hsk1-lesson-1'],
+      collectedCharacters: ['你', '好', '您', '们', '不'],
+      lessonEvaluations: {
+        'hsk1-lesson-1': {
+          quizScore: 95,
+          writingScore: 96,
+          speakingScore: 94,
+          timeSpentSeconds: 1200,
+          completedAt: new Date().toISOString()
+        }
+      },
+      historyLogs: [
+        {
+          activity_type: 'writing_mastery',
+          lesson_id: 'hsk1-lesson-1',
+          activity_detail: 'Hoàn thành tập viết chữ 你 (7 nét) — 100/100 điểm',
+          score: 100,
+          xp_earned: 25,
+          duration_seconds: 45,
+          created_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
+        },
+        {
+          activity_type: 'lesson_completed',
+          lesson_id: 'hsk1-lesson-1',
+          activity_detail: 'Hoàn thành Bài 1: 你好 (Xin chào!)',
+          score: 95,
+          xp_earned: 120,
+          duration_seconds: 1200,
+          created_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
+        }
+      ],
+      lastStudyDate: new Date().toISOString().slice(0, 10)
+    };
+    fs.writeFileSync(file, JSON.stringify(initial, null, 2), 'utf8');
+    return initial;
+  }
+  const prof = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (userName && userName !== 'Khách Học Thử') prof.studentName = userName;
+  if (userEmail && userEmail !== 'hocvien@cinahsk.local') prof.email = userEmail;
+  if (userPhone && userPhone !== '0912345678') prof.phone = userPhone;
+  if (!prof.phone) prof.phone = '0912345678';
+  if (!prof.phoneVerified) prof.phoneVerified = 'pending_call';
+  if (typeof prof.totalStudySeconds !== 'number') prof.totalStudySeconds = 2760;
+  if (typeof prof.averageScore !== 'number') prof.averageScore = 95;
+  if (!prof.selectedLevel) prof.selectedLevel = 'HSK 1';
+  if (!prof.accountStatus) prof.accountStatus = 'active';
+  if (!prof.lessonEvaluations) prof.lessonEvaluations = {};
+  if (!Array.isArray(prof.historyLogs)) prof.historyLogs = [];
+  return prof;
+}
+
+function saveUserProfile(profile) {
+  const safeId = String(profile.userId || 'demo_student').replace(/[^a-zA-Z0-9_-]/g, '');
+  const file = path.join(DATA_DIR, 'users', `${safeId}.json`);
+  fs.writeFileSync(file, JSON.stringify(profile, null, 2), 'utf8');
+}
+
+function getAllStudentProfiles() {
+  const usersDir = path.join(DATA_DIR, 'users');
+  if (!fs.existsSync(usersDir)) return [];
+  const files = fs.readdirSync(usersDir).filter(f => f.endsWith('.json'));
+  const list = [];
+  for (const f of files) {
+    try {
+      const p = JSON.parse(fs.readFileSync(path.join(usersDir, f), 'utf8'));
+      list.push(p);
+    } catch (e) {}
+  }
+  return list.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+}
+
+function createSignedToken(payloadObj, secret = WP_SHARED_SECRET) {
+  const payloadB64 = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+  return `${payloadB64}.${sig}`;
+}
+
+function verifySignedToken(tokenStr, secret = WP_SHARED_SECRET) {
+  if (!tokenStr || !tokenStr.includes('.')) return null;
+  const [payloadB64, sig] = tokenStr.split('.');
+  const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+  if (sig !== expectedSig) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (data.exp && Date.now() > data.exp) return null;
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+function verifySuperAdminRequest(req) {
+  const authHeader = req.headers['x-admin-token'] || '';
+  return verifySignedToken(authHeader, ADMIN_SESSION_SECRET);
+}
+
+function scanMasterBooksDirectory(autoRestoreSymlink = false) {
+  const hsk1InBooks = path.join(BOOKS_DIR, 'HSK1');
+  if (autoRestoreSymlink && fs.existsSync(HSK1_RAW_DIR) && !fs.existsSync(hsk1InBooks)) {
+    try { fs.symlinkSync(HSK1_RAW_DIR, hsk1InBooks); } catch (e) {}
+  }
+
+  const entries = fs.existsSync(BOOKS_DIR) ? fs.readdirSync(BOOKS_DIR) : [];
+  const bookPackages = [];
+
+  for (const folderName of entries) {
+    if (folderName.startsWith('.')) continue;
+    const folderPath = path.join(BOOKS_DIR, folderName);
+    let stat;
+    try { stat = fs.statSync(folderPath); } catch (e) { continue; }
+    if (!stat.isDirectory()) continue;
+
+    const subItems = fs.readdirSync(folderPath);
+    const pdfs = [];
+    const subFolders = [];
+    let totalMp3 = 0;
+
+    for (const item of subItems) {
+      if (item.startsWith('.')) continue;
+      const p = path.join(folderPath, item);
+      let s;
+      try { s = fs.statSync(p); } catch (e) { continue; }
+      if (s.isFile() && item.toLowerCase().endsWith('.pdf')) {
+        pdfs.push({ name: item, sizeMB: (s.size / (1024 * 1024)).toFixed(1) + ' MB' });
+      } else if (s.isDirectory()) {
+        const mp3s = fs.readdirSync(p).filter(f => f.toLowerCase().endsWith('.mp3'));
+        totalMp3 += mp3s.length;
+        subFolders.push({ name: item, mp3Count: mp3s.length });
+      } else if (s.isFile() && item.toLowerCase().endsWith('.mp3')) {
+        totalMp3 += 1;
+      }
+    }
+
+    bookPackages.push({
+      folderName,
+      pdfCount: pdfs.length,
+      pdfs,
+      subFolders,
+      mp3Count: totalMp3,
+      detectedType: folderName.toUpperCase().includes('HSK') ? 'Giáo trình Chuẩn HSK' : 'Giáo trình Tự biên soạn'
+    });
+  }
+
+  return bookPackages;
+}
+
+function getMultiLevelCatalog(coursesData) {
+  const hsk1Course = coursesData.courses[0];
+  const customCourses = coursesData.courses.slice(1);
+
+  const standardLevels = [
+    {
+      id: 'hsk1',
+      level: 'HSK 1',
+      title: 'HSK 1 — Giáo Trình Chuẩn Quốc Tế',
+      badge: 'Thư Sinh Nhập Môn',
+      vocabCount: 150,
+      lessonsCount: hsk1Course.lessons.length,
+      sessionsCount: 46,
+      status: 'active',
+      description: '15 Bài học chuẩn + 1 Đề thi kiểm tra trình độ.'
+    },
+    {
+      id: 'hsk2',
+      level: 'HSK 2',
+      title: 'HSK 2 — Sơ Cấp Hán Ngữ',
+      badge: 'Cống Sinh Khoa Bảng',
+      vocabCount: 300,
+      lessonsCount: 15,
+      sessionsCount: 45,
+      status: 'coming_soon',
+      description: 'Giao tiếp sinh hoạt hàng ngày & 300 từ vựng.'
+    },
+    {
+      id: 'hsk3',
+      level: 'HSK 3',
+      title: 'HSK 3 — Trung Cấp Đàm Thoại',
+      badge: 'Hàn Lâm Học Sĩ',
+      vocabCount: 600,
+      lessonsCount: 20,
+      sessionsCount: 60,
+      status: 'coming_soon',
+      description: 'Đàm thoại lưu loát & 600 từ vựng trọng tâm.'
+    },
+    {
+      id: 'hsk4',
+      level: 'HSK 4',
+      title: 'HSK 4 — Thượng Cấp Hùng Biện',
+      badge: 'Tiến Sĩ Khoa Bảng',
+      vocabCount: 1200,
+      lessonsCount: 20,
+      sessionsCount: 80,
+      status: 'coming_soon',
+      description: 'Thảo luận chuyên đề & 1,200 từ vựng.'
+    },
+    {
+      id: 'hsk5',
+      level: 'HSK 5',
+      title: 'HSK 5 — Tinh Thông Cổ Kim',
+      badge: 'Trạng Nguyên Hán Ngữ',
+      vocabCount: 2500,
+      lessonsCount: 36,
+      sessionsCount: 108,
+      status: 'coming_soon',
+      description: 'Đọc báo chí, văn chương & 2,500 từ vựng.'
+    },
+    {
+      id: 'hsk6',
+      level: 'HSK 6',
+      title: 'HSK 6 — Đại Sư Hán Ngữ',
+      badge: 'Đại Sư Hán Ngữ',
+      vocabCount: 5000,
+      lessonsCount: 40,
+      sessionsCount: 120,
+      status: 'coming_soon',
+      description: 'Thành ngữ điển tích & 5,000+ từ vựng.'
+    }
+  ];
+
+  for (const c of customCourses) {
+    standardLevels.push({
+      id: c.id,
+      level: c.level || 'Tự biên soạn',
+      title: c.title,
+      badge: c.badge || 'Giáo Trình Riêng',
+      vocabCount: c.totalVocab || 100,
+      lessonsCount: (c.lessons || []).length,
+      sessionsCount: (c.lessons || []).length * 3,
+      status: 'active',
+      description: c.description || 'Khóa học chuyên biệt.'
+    });
+  }
+
+  return standardLevels;
+}
+
+async function pushSyncToWordPress(eventType, payloadData) {
+  const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+  const wpUrl = settings.wpSiteUrl || process.env.WP_SITE_URL || 'http://cinahsk.local';
+  if (!wpUrl || wpUrl === 'https://your-wordpress-site.com') {
+    return { synced: false, mode: 'local_buffer' };
+  }
+
+  const endpoint = `${wpUrl.replace(/\/$/, '')}/wp-json/hsk-academy/v1/webhook-sync`;
+  const bodyStr = JSON.stringify({ event: eventType, timestamp: Date.now(), data: payloadData });
+  const signature = crypto.createHmac('sha256', WP_SHARED_SECRET).update(bodyStr).digest('hex');
+
+  return new Promise((resolve) => {
+    try {
+      const parsed = new URL(endpoint);
+      const client = parsed.protocol === 'https:' ? https : http;
+      const req = client.request({
+        hostname: parsed.hostname,
+        port: parsed.port,
+        path: parsed.pathname + parsed.search,
+        method: 'POST',
+        timeout: 4500,
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(bodyStr),
+          'X-HSK-Signature': signature
+        }
+      }, (res) => {
+        let raw = '';
+        res.on('data', c => raw += c);
+        res.on('end', () => {
+          settings.lastSyncAt = new Date().toISOString();
+          settings.lastSyncStatus = `Đồng bộ thành công (${res.statusCode})`;
+          fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf8');
+          resolve({ synced: true, statusCode: res.statusCode, response: raw });
+        });
+      });
+      req.on('error', (err) => resolve({ synced: false, error: err.message }));
+      req.write(bodyStr);
+      req.end();
+    } catch (e) {
+      resolve({ synced: false, error: e.message });
+    }
+  });
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.mp3': 'audio/mpeg',
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml'
+};
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-HSK-Signature, X-HSK-Token, X-Admin-Token'
+  });
+  res.end(JSON.stringify(data));
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk.toString();
+      if (body.length > 80 * 1024 * 1024) reject(new Error('Payload too large'));
+    });
+    req.on('end', () => {
+      try { resolve(body ? JSON.parse(body) : {}); }
+      catch (e) { reject(e); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function serveMediaFile(req, res, filePath) {
+  if (!fs.existsSync(filePath)) {
+    res.writeHead(404);
+    return res.end('Media file not found');
+  }
+  const stat = fs.statSync(filePath);
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const range = req.headers.range;
+
+  if (range) {
+    const parts = range.replace(/bytes=/, "").split("-");
+    const start = parseInt(parts[0], 10);
+    const end = parts[1] ? parseInt(parts[1], 10) : stat.size - 1;
+    const chunkSize = (end - start) + 1;
+    const stream = fs.createReadStream(filePath, { start, end });
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': chunkSize,
+      'Content-Type': contentType,
+      'Access-Control-Allow-Origin': '*'
+    });
+    stream.pipe(res);
+  } else {
+    res.writeHead(200, {
+      'Content-Length': stat.size,
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Access-Control-Allow-Origin': '*'
+    });
+    fs.createReadStream(filePath).pipe(res);
+  }
+}
+
+const server = http.createServer(async (req, res) => {
+  const parsedUrl = url.parse(req.url, true);
+  const pathname = decodeURIComponent(parsedUrl.pathname);
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-HSK-Signature, X-HSK-Token, X-Admin-Token'
+    });
+    return res.end();
+  }
+
+  const queryToken = parsedUrl.query.sso_token || req.headers['x-hsk-token'];
+  const verifiedWpUser = queryToken ? verifySignedToken(queryToken, WP_SHARED_SECRET) : null;
+
+  // 1. API Frontend Học Viên (Chỉ trả dữ liệu học tập sạch sẽ, không trả cấu hình bảo mật/admin)
+  if (pathname === '/api/courses' && req.method === 'GET') {
+    const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+    const userId = verifiedWpUser ? verifiedWpUser.uid : (parsedUrl.query.uid || 'demo_student');
+    const userName = verifiedWpUser ? verifiedWpUser.name : (parsedUrl.query.uname || 'Học Viên HSK');
+    const userEmail = verifiedWpUser ? verifiedWpUser.email : 'hocvien@cinahsk.local';
+    const progressData = getUserProfile(userId, userName, userEmail);
+    if (verifiedWpUser && verifiedWpUser.phoneVerified) {
+      progressData.phoneVerified = verifiedWpUser.phoneVerified;
+      if (verifiedWpUser.phone) progressData.phone = verifiedWpUser.phone;
+      saveUserProfile(progressData);
+    }
+    const levelCatalog = getMultiLevelCatalog(coursesData);
+
+    const isPhoneVerified = progressData.phoneVerified === 'verified';
+    const filteredCourses = coursesData.courses.map(course => ({
+      ...course,
+      lessons: course.lessons.map(lesson => {
+        if (!isPhoneVerified && lesson.lessonNumber > 1) {
+          return {
+            id: lesson.id,
+            lessonNumber: lesson.lessonNumber,
+            title: lesson.title,
+            pinyin: lesson.pinyin,
+            vietnamese: lesson.vietnamese,
+            sessionsCount: lesson.sessionsCount,
+            xpReward: lesson.xpReward,
+            lockedForUnverified: true
+          };
+        }
+        return lesson;
+      })
+    }));
+
+    return sendJson(res, 200, {
+      courses: filteredCourses,
+      levelCatalog,
+      progress: progressData
+    });
+  }
+
+  // 2. API Ghi nhận tiến độ học tập, thời lượng (giây) & đánh giá của học viên
+  if (pathname === '/api/progress' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req);
+      const userId = verifiedWpUser ? verifiedWpUser.uid : (body.userId || 'demo_student');
+      const userName = verifiedWpUser ? verifiedWpUser.name : body.studentName;
+      const userEmail = verifiedWpUser ? verifiedWpUser.email : body.email;
+      const progress = getUserProfile(userId, userName, userEmail);
+
+      if (typeof body.addXp === 'number') progress.xp += body.addXp;
+      if (typeof body.addStudySeconds === 'number') {
+        progress.totalStudySeconds = (progress.totalStudySeconds || 0) + body.addStudySeconds;
+      }
+      if (body.phone) progress.phone = body.phone;
+      if (body.phoneVerified) progress.phoneVerified = body.phoneVerified;
+      if (body.selectedLevel) progress.selectedLevel = body.selectedLevel;
+      if (body.completedLessonId && !progress.completedLessons.includes(body.completedLessonId)) {
+        progress.completedLessons.push(body.completedLessonId);
+      }
+      if (Array.isArray(body.newCharacters)) {
+        for (const ch of body.newCharacters) {
+          if (!progress.collectedCharacters.includes(ch)) {
+            progress.collectedCharacters.push(ch);
+          }
+        }
+      }
+      if (body.evaluation && body.evaluation.lessonId) {
+        progress.lessonEvaluations[body.evaluation.lessonId] = {
+          ...(progress.lessonEvaluations[body.evaluation.lessonId] || {}),
+          ...body.evaluation,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      if (body.activityLog) {
+        progress.historyLogs = [
+          {
+            activity_type: body.activityLog.type || 'interactive_study',
+            lesson_id: body.activityLog.lessonId || body.completedLessonId || '',
+            activity_detail: body.activityLog.detail || `Hoàn thành bài tập (+${body.addXp || 0} XP)`,
+            score: body.activityLog.score || 100,
+            xp_earned: body.addXp || 0,
+            duration_seconds: body.addStudySeconds || 0,
+            created_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
+          },
+          ...(progress.historyLogs || [])
+        ].slice(0, 25);
+      }
+
+      progress.lastStudyDate = new Date().toISOString().slice(0, 10);
+
+      if (progress.xp >= 1500) progress.levelTitle = "Đại Sư Hán Ngữ";
+      else if (progress.xp >= 900) progress.levelTitle = "Trạng Nguyên Khoa Bảng";
+      else if (progress.xp >= 600) progress.levelTitle = "Hàn Lâm Học Sĩ";
+      else if (progress.xp >= 400) progress.levelTitle = "Cống Sinh Khoa Bảng";
+      else progress.levelTitle = "Thư Sinh Nhập Môn";
+
+      saveUserProfile(progress);
+
+      const wpSyncResult = await pushSyncToWordPress('student_progress_updated', {
+        userId: progress.userId,
+        studentName: progress.studentName,
+        email: progress.email,
+        selectedLevel: progress.selectedLevel,
+        xp: progress.xp,
+        totalStudySeconds: progress.totalStudySeconds,
+        averageScore: progress.averageScore,
+        streakDays: progress.streakDays,
+        levelTitle: progress.levelTitle,
+        completedLessons: progress.completedLessons,
+        collectedCharacters: progress.collectedCharacters
+      });
+
+      return sendJson(res, 200, { success: true, progress, wpSyncResult });
+    } catch (e) {
+      return sendJson(res, 400, { error: e.message });
+    }
+  }
+
+  // ==========================================================================
+  // 3. SUPER ADMIN APIS (CHỈ TRUY CẬP QUA ROUTE RIÊNG /admin)
+  // ==========================================================================
+  if (pathname === '/api/admin/login' && req.method === 'POST') {
+    const ip = req.socket.remoteAddress || 'local';
+    const attempt = loginAttempts.get(ip) || { count: 0, lockUntil: 0 };
+
+    if (Date.now() < attempt.lockUntil) {
+      return sendJson(res, 429, { error: 'Tạm khóa 5 phút do đăng nhập sai quá 5 lần.' });
+    }
+
+    const body = await readJsonBody(req);
+    if (body.username === SUPER_ADMIN_USER && body.password === SUPER_ADMIN_PASS) {
+      loginAttempts.delete(ip);
+      const adminToken = createSignedToken({
+        role: 'SUPER_ADMIN',
+        username: SUPER_ADMIN_USER,
+        exp: Date.now() + 12 * 3600 * 1000
+      }, ADMIN_SESSION_SECRET);
+      return sendJson(res, 200, { success: true, adminToken, username: SUPER_ADMIN_USER });
+    } else {
+      attempt.count += 1;
+      if (attempt.count >= 5) attempt.lockUntil = Date.now() + 5 * 60 * 1000;
+      loginAttempts.set(ip, attempt);
+      return sendJson(res, 401, { error: `Sai thông tin đăng nhập (Còn ${Math.max(0, 5 - attempt.count)} lần thử)` });
+    }
+  }
+
+  // API Lấy toàn bộ dữ liệu quản trị (Học viên, Thời lượng học, Kho /books, Khóa học, Cấu hình R2/WP)
+  if (pathname === '/api/admin/overview' && req.method === 'GET') {
+    if (!verifySuperAdminRequest(req)) {
+      return sendJson(res, 401, { error: 'Unauthorized' });
+    }
+    const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+    const syncSettings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+    const booksPackages = scanMasterBooksDirectory();
+    const students = getAllStudentProfiles();
+
+    const totalStudySecondsAll = students.reduce((acc, s) => acc + (s.totalStudySeconds || 0), 0);
+
+    return sendJson(res, 200, {
+      success: true,
+      stats: {
+        totalStudents: students.length,
+        totalStudyMinutes: Math.round(totalStudySecondsAll / 60),
+        totalCourses: coursesData.courses.length,
+        totalBooksFolders: booksPackages.length
+      },
+      students,
+      courses: coursesData.courses,
+      booksPackages,
+      syncSettings
+    });
+  }
+
+  // API Super Admin: Kiểm soát & Điều chỉnh thông tin Học viên / Thời lượng học / Cấp độ
+  if (pathname === '/api/admin/students/update' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) {
+      return sendJson(res, 401, { error: 'Unauthorized' });
+    }
+    try {
+      const body = await readJsonBody(req);
+      const { userId, selectedLevel, xp, totalStudyMinutes, accountStatus, levelTitle, phone, phoneVerified } = body;
+      const profile = getUserProfile(userId);
+
+      if (selectedLevel) profile.selectedLevel = selectedLevel;
+      if (typeof xp === 'number') profile.xp = xp;
+      if (typeof totalStudyMinutes === 'number') profile.totalStudySeconds = totalStudyMinutes * 60;
+      if (accountStatus) profile.accountStatus = accountStatus;
+      if (levelTitle) profile.levelTitle = levelTitle;
+      if (phone !== undefined) profile.phone = phone;
+      if (phoneVerified) profile.phoneVerified = phoneVerified;
+
+      saveUserProfile(profile);
+      await pushSyncToWordPress('student_progress_updated', profile);
+
+      return sendJson(res, 200, {
+        success: true,
+        student: profile,
+        students: getAllStudentProfiles()
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin:Upload file .zip vào /books
+  if (pathname === '/api/admin/upload-book-zip' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const folderName = String(body.folderName || 'Giao_Trinh_Moi').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const targetDir = path.join(BOOKS_DIR, folderName);
+      fs.mkdirSync(targetDir, { recursive: true });
+
+      if (body.zipBase64) {
+        const zipBuffer = Buffer.from(body.zipBase64, 'base64');
+        const tempZip = path.join(DATA_DIR, 'uploads', `${folderName}_${Date.now()}.zip`);
+        fs.writeFileSync(tempZip, zipBuffer);
+        try { execFileSync('unzip', ['-o', tempZip, '-d', targetDir]); } catch (e) {}
+        try { fs.unlinkSync(tempZip); } catch (e) {}
+      } else {
+        fs.writeFileSync(path.join(targetDir, `${folderName}.pdf`), 'PDF Content');
+      }
+
+      return sendJson(res, 200, {
+        success: true,
+        booksPackages: scanMasterBooksDirectory()
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Đổi tên (Sửa) thư mục trong /books
+  if (pathname === '/api/admin/books/rename' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const oldName = path.basename(String(body.oldName || ''));
+      const newName = String(body.newName || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (!oldName || !newName) {
+        return sendJson(res, 400, { error: 'Tên thư mục không hợp lệ.' });
+      }
+      const oldPath = path.join(BOOKS_DIR, oldName);
+      const newPath = path.join(BOOKS_DIR, newName);
+      if (!fs.existsSync(oldPath)) {
+        return sendJson(res, 404, { error: 'Không tìm thấy thư mục cần đổi tên.' });
+      }
+      if (fs.existsSync(newPath)) {
+        return sendJson(res, 400, { error: 'Tên thư mục mới đã tồn tại.' });
+      }
+      fs.renameSync(oldPath, newPath);
+      return sendJson(res, 200, {
+        success: true,
+        booksPackages: scanMasterBooksDirectory()
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Xóa thư mục hoặc file lẻ trong /books để dọn dẹp dung lượng
+  if (pathname === '/api/admin/books/delete' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const folderName = path.basename(String(body.folderName || ''));
+      const fileName = body.fileName ? path.basename(String(body.fileName)) : null;
+      if (!folderName) {
+        return sendJson(res, 400, { error: 'Thiếu tên thư mục cần xóa.' });
+      }
+      const targetFolder = path.join(BOOKS_DIR, folderName);
+      if (!fs.existsSync(targetFolder)) {
+        return sendJson(res, 404, { error: 'Thư mục không tồn tại.' });
+      }
+
+      if (fileName) {
+        // Xóa 1 file cụ thể trong thư mục
+        const targetFile = path.join(targetFolder, fileName);
+        if (fs.existsSync(targetFile)) {
+          fs.rmSync(targetFile, { recursive: true, force: true });
+        }
+      } else {
+        // Nếu là symlink (như HSK1 gốc) thì chỉ gỡ symlink, nếu là thư mục thật trong /books thì xóa hẳn
+        const lstat = fs.lstatSync(targetFolder);
+        if (lstat.isSymbolicLink()) {
+          fs.unlinkSync(targetFolder);
+        } else {
+          fs.rmSync(targetFolder, { recursive: true, force: true });
+        }
+      }
+
+      return sendJson(res, 200, {
+        success: true,
+        booksPackages: scanMasterBooksDirectory()
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Tạo khóa học mới từ /books
+  if (pathname === '/api/admin/create-course' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const { courseTitle, hskLevel, sourceBookFolder, teacherVideoUrl } = body;
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+
+      const newCourseId = `course-${Date.now()}`;
+      const newCourse = {
+        id: newCourseId,
+        level: hskLevel || 'HSK 1',
+        title: courseTitle || `Khóa học ${hskLevel}`,
+        badge: hskLevel,
+        totalVocab: 150,
+        totalLessons: 1,
+        sourceFolder: sourceBookFolder || 'HSK1',
+        lessons: [
+          {
+            id: `${newCourseId}-lesson-1`,
+            lessonNumber: 1,
+            title: "第一课：课程导入",
+            pinyin: "Dì yī kè: Kèchéng dǎorù",
+            vietnamese: `Bài 1: ${courseTitle}`,
+            funHook: `🐼 Tình huống thực tế: Làm quen và phản xạ giao tiếp tự nhiên trong chủ đề "${courseTitle}"!`,
+            pdfPages: "Tr.1-8",
+            sessionsCount: 3,
+            teacherVideoUrl: teacherVideoUrl || "",
+            teacherNotes: "",
+            xpReward: 150,
+            status: "published",
+            vocab: [
+              {
+                hanzi: "学习",
+                pinyin: "xuéxí",
+                meaning: "Học tập",
+                partOfSpeech: "Động từ",
+                radical: "子 (Tử)",
+                mnemonic: "💡 Mẹo nhớ: Chữ 学 (Học - đứa trẻ 子 dưới mái nhà) ghép với 习 (Tập - đôi cánh chim non tập bay) -> Học phải đi đôi với hành chính là HỌC TẬP (学习)!",
+                exampleHanzi: "我们一起学习汉语。",
+                examplePinyin: "Wǒmen yìqǐ xuéxí Hànyǔ.",
+                exampleMeaning: "Chúng ta cùng nhau học tiếng Hán.",
+                moreExamples: [
+                  { hanzi: "我们一起学习汉语。", pinyin: "Wǒmen yìqǐ xuéxí Hànyǔ.", meaning: "Chúng ta cùng nhau học tiếng Hán." },
+                  { hanzi: "你喜欢学习什么？", pinyin: "Nǐ xǐhuan xuéxí shénme?", meaning: "Bạn thích học cái gì?" },
+                  { hanzi: "我在学习写汉字呢。", pinyin: "Wǒ zài xuéxí xiě Hànzì ne.", meaning: "Mình đang học viết chữ Hán đấy." }
+                ],
+                audio: "/media/hsk1/textbook/01-1.mp3"
+              }
+            ],
+            readingStory: {
+              title: `📖 Truyện Ngắn Tương Tác: ${courseTitle}`,
+              levelNote: `${hskLevel} — Chạm vào từng từ chữ Hán để xem nghĩa & phát âm`,
+              context: "Đọc đoạn hội thoại thực tế dưới đây và trả lời câu hỏi đọc hiểu:",
+              tokens: [
+                { hz: "你好", py: "nǐ hǎo", vi: "Xin chào" },
+                { hz: "！", py: "", vi: "" },
+                { hz: "我们", py: "wǒmen", vi: "Chúng ta" },
+                { hz: "一起", py: "yìqǐ", vi: "cùng nhau" },
+                { hz: "学习", py: "xuéxí", vi: "học tập" },
+                { hz: "汉语", py: "Hànyǔ", vi: "tiếng Hán" },
+                { hz: "！", py: "", vi: "" }
+              ],
+              fullTranslation: "Xin chào! Chúng ta cùng nhau học tiếng Hán nhé!",
+              question: "Trong câu chuyện trên, mọi người đang rủ nhau cùng làm gì?",
+              options: ["Cùng nhau học tiếng Hán (一起学习汉语)", "Đi uống trà", "Đi mua quần áo"],
+              correctIndex: 0
+            },
+            listeningDictation: {
+              prompt: "🎧 Nghe băng ghi âm (có thể chọn tốc độ Chậm 0.75x) và bắt đúng từ vựng xuất hiện:",
+              audioUrl: "/media/hsk1/textbook/01-1.mp3",
+              targetWords: ["你好"],
+              distractorWords: ["再见", "飞机"]
+            },
+            sentenceWriting: {
+              levelTag: `Luyện Viết Câu ${hskLevel}`,
+              prompt: "✍️ Hãy viết cụm từ chữ Hán mang nghĩa 'Học tập':",
+              expectedHanzi: "学习",
+              expectedPinyin: "xuéxí",
+              hint: "Gồm 2 chữ: 学 + 习 (xuéxí)"
+            },
+            dialogues: [
+              {
+                id: `d-${Date.now()}`,
+                title: "Bài khóa 1",
+                audioUrl: "/media/hsk1/textbook/01-1.mp3",
+                lines: [
+                  { speaker: "A", hanzi: "你好！欢迎学习汉语！", pinyin: "Nǐ hǎo! Huānyíng xuéxí Hànyǔ!", meaning: "Xin chào! Chào mừng học tiếng Hán!" }
+                ]
+              }
+            ],
+            slides: [
+              {
+                title: "Ngữ pháp trọng tâm",
+                tag: hskLevel,
+                content: `Nội dung bài giảng trích xuất từ /books/${sourceBookFolder}.`,
+                tip: "Luyện tập đầy đủ các phần Từ vựng, Hội thoại, Tập viết và Bài tập."
+              }
+            ],
+            writingChars: [
+              { char: "学", pinyin: "xué", meaning: "Học (8 nét)", strokes: 8 },
+              { char: "习", pinyin: "xí", meaning: "Tập (3 nét)", strokes: 3 }
+            ],
+            quizzes: [
+              {
+                id: `q-${Date.now()}`,
+                type: "multiple_choice",
+                prompt: "Từ 「学习」(xuéxí) có nghĩa là gì?",
+                options: ["Học tập", "Cảm ơn", "Tạm biệt", "Xin lỗi"],
+                correctIndex: 0,
+                explanation: "学习 (xuéxí) nghĩa là học tập."
+              }
+            ]
+          }
+        ]
+      };
+
+      coursesData.courses.push(newCourse);
+      fs.writeFileSync(COURSES_FILE, JSON.stringify(coursesData, null, 2), 'utf8');
+
+      return sendJson(res, 200, { success: true, course: newCourse });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Cập nhật chỉnh sửa bài học
+  if (pathname === '/api/admin/update-lesson' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const { courseId, lessonId, updatedLesson } = body;
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+
+      const course = coursesData.courses.find(c => c.id === (courseId || 'hsk1')) || coursesData.courses[0];
+      const lessonIdx = course.lessons.findIndex(l => l.id === lessonId);
+      if (lessonIdx === -1) return sendJson(res, 404, { error: 'Lesson not found' });
+
+      course.lessons[lessonIdx] = {
+        ...course.lessons[lessonIdx],
+        ...updatedLesson,
+        status: 'published',
+        lastReviewedAt: new Date().toISOString()
+      };
+
+      fs.writeFileSync(COURSES_FILE, JSON.stringify(coursesData, null, 2), 'utf8');
+      await pushSyncToWordPress('lesson_reviewed_and_published', {
+        courseId: course.id,
+        lessonId,
+        title: course.lessons[lessonIdx].title
+      });
+
+      return sendJson(res, 200, { success: true, lesson: course.lessons[lessonIdx] });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Đồng bộ Cloudflare R2 & WordPress
+  if (pathname === '/api/admin/sync-wordpress' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+      if (body.wpUrl !== undefined) settings.wpSiteUrl = body.wpUrl.trim();
+      if (body.r2BucketName !== undefined) {
+        settings.r2Config = {
+          bucketName: body.r2BucketName,
+          publicCdnUrl: body.r2PublicCdnUrl || 'https://cdn.cinahsk.com',
+          enabled: true
+        };
+      }
+      fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf8');
+
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+      const wpSyncResult = await pushSyncToWordPress('full_course_sync', {
+        courseId: 'hsk1',
+        lessonsCount: coursesData.courses[0].lessons.length
+      });
+
+      return sendJson(res, 200, {
+        success: true,
+        syncedAt: new Date().toISOString(),
+        targetWordPress: settings.wpSiteUrl,
+        r2Bucket: settings.r2Config?.bucketName,
+        wpSyncResult
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // Phục vụ file MP3 từ thư mục HSK1
+  if (pathname.startsWith('/media/hsk1/')) {
+    if (!fs.existsSync(HSK1_RAW_DIR)) {
+      res.writeHead(404);
+      return res.end('HSK1 folder not found');
+    }
+    const dirs = fs.readdirSync(HSK1_RAW_DIR);
+    if (pathname.startsWith('/media/hsk1/textbook/')) {
+      const fileName = path.basename(pathname);
+      const tbDir = dirs.find(d => d.normalize('NFC').toLowerCase().includes('giáo trình'));
+      if (tbDir) return serveMediaFile(req, res, path.join(HSK1_RAW_DIR, tbDir, fileName));
+    } else if (pathname.startsWith('/media/hsk1/workbook/')) {
+      const fileName = path.basename(pathname);
+      const wbDir = dirs.find(d => d.normalize('NFC').toLowerCase().includes('bài tập'));
+      if (wbDir) return serveMediaFile(req, res, path.join(HSK1_RAW_DIR, wbDir, fileName));
+    }
+  }
+
+  // Chặn hoàn toàn đường dẫn /admin cũ và /admin.html trực tiếp (Trả về 404 để bảo mật)
+  if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('404 Not Found');
+  }
+
+  // Route bảo mật riêng cho trang Quản trị Super Admin (/quantrivien)
+  if (pathname === '/quantrivien' || pathname === '/quantrivien/') {
+    const adminHtml = path.join(ROOT_DIR, 'public', 'admin.html');
+    if (fs.existsSync(adminHtml)) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return fs.createReadStream(adminHtml).pipe(res);
+    }
+  }
+
+  // Phục vụ file tĩnh
+  let staticFile = pathname === '/' ? '/index.html' : pathname;
+  const fullStaticPath = path.join(ROOT_DIR, 'public', staticFile);
+
+  if (fs.existsSync(fullStaticPath) && fs.statSync(fullStaticPath).isFile()) {
+    const ext = path.extname(fullStaticPath).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'text/plain; charset=utf-8' });
+    return fs.createReadStream(fullStaticPath).pipe(res);
+  }
+
+  const indexHtml = path.join(ROOT_DIR, 'public', 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return fs.createReadStream(indexHtml).pipe(res);
+  }
+
+  res.writeHead(404);
+  res.end('Not Found');
+});
+
+server.listen(PORT, () => {
+  console.log(`================================================================`);
+  console.log(`📜 CinaHSK Learning Platform & Super Admin Backend đang chạy:`);
+  console.log(`👉 Giao diện Học Viên:   http://localhost:${PORT}`);
+  console.log(`👉 Super Admin Backend: http://localhost:${PORT}/quantrivien`);
+  console.log(`================================================================`);
+});

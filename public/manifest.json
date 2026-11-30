@@ -1,0 +1,10 @@
+{
+  "name": "HSK AI Gamified Learning Center",
+  "short_name": "HSK Học Tiếng",
+  "description": "Hệ thống học tiếng Trung HSK tương tác kiểu Game trên iPad & Laptop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#e11d48",
+  "orientation": "any"
+}

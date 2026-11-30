@@ -1,0 +1,13 @@
+{
+  "name": "hsk-ai-learning-platform",
+  "version": "1.0.0",
+  "description": "HSK Gamified Language Learning Platform + AI Content Factory for WordPress & Coolify",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

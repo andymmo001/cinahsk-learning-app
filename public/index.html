@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CinaHSK — Trung Tâm Học Tiếng Trung Trực Tuyến</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+  <script src="/hanzi-writer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- THANH ĐỈNH HỌC VIÊN (GỌN GÀNG, CHUYÊN NGHIỆP, KHÔNG CÓ NÚT ADMIN) -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="cinnabar-seal"><span>墨香</span></div>
+      <div>
+        <div class="brand-title">CinaHSK <span class="cn-brush-sub">墨香书院</span></div>
+        <div class="brand-subtitle">Hệ Thống Học & Luyện Thi HSK Trực Tuyến</div>
+      </div>
+    </div>
+
+    <div class="gamification-stats">
+      <button class="stat-scroll btn-change-level" onclick="toggleLevelSelectorModal()">
+        <span>🎓 Cấp độ:</span>
+        <strong id="stat-current-level">HSK 1</strong>
+        <span class="change-level-arrow">▼ Đổi trình độ</span>
+      </button>
+      <div class="stat-scroll">
+        <span>⏱️ Thời lượng:</span>
+        <strong id="stat-study-time">46 phút</strong>
+      </div>
+      <div class="stat-scroll streak">
+        <span>🔥</span>
+        <strong id="stat-streak">5</strong>
+        <span>ngày</span>
+      </div>
+      <div class="stat-scroll xp">
+        <span>⚡</span>
+        <strong id="stat-xp">340</strong>
+        <span>XP</span>
+      </div>
+      <div class="stat-scroll rank" id="stat-rank">
+        🏵️ Thư Sinh Nhập Môn
+      </div>
+      <button class="btn btn-outline-ink btn-sm" onclick="openOnboardingModal()">
+        ❓ Hướng dẫn học
+      </button>
+    </div>
+  </header>
+
+  <!-- HỘP CHỌN TRÌNH ĐỘ HSK 1 - HSK 6 (ĐÓNG/MỞ GỌN GÀNG) -->
+  <section id="level-selector-banner" class="level-selector-container hidden">
+    <div class="level-selector-header">
+      <div>
+        <span class="seal-tag">CHỌN LỘ TRÌNH HỌC TẬP</span>
+        <h3>Lựa Chọn Cấp Độ HSK (HSK 1 – HSK 6)</h3>
+      </div>
+      <button class="btn btn-outline-ink btn-sm" onclick="toggleLevelSelectorModal()">
+        Đóng ✕
+      </button>
+    </div>
+    <div id="hsk-level-cards-grid" class="hsk-level-cards-grid"></div>
+  </section>
+
+  <!-- KHÔNG GIAN HỌC TẬP CHÍNH -->
+  <main class="main-container">
+    <!-- CỘT TRÁI: DANH SÁCH BÀI HỌC & TIẾN ĐỘ CÁ NHÂN -->
+    <aside class="sidebar">
+      <div class="paper-card book-binding-card">
+        <div class="book-spine-stitches" aria-hidden="true"></div>
+        <div class="card-header">
+          <div>
+            <span class="seal-tag" id="sidebar-course-badge">LỘ TRÌNH CHUẨN</span>
+            <h3 id="sidebar-course-title">Giáo Trình HSK 1</h3>
+          </div>
+          <span class="badge-ink" id="sidebar-course-meta">16 Bài</span>
+        </div>
+        <div id="lesson-map-list" class="lesson-map-list"></div>
+      </div>
+
+      <div class="paper-card">
+        <div class="card-header">
+          <div>
+            <span class="seal-tag">TIẾN ĐỘ CÁ NHÂN</span>
+            <h3>Hồ Sơ Học Tập</h3>
+          </div>
+          <span class="badge-cinnabar" id="eval-completed-count">1 / 16 bài</span>
+        </div>
+
+        <div class="student-summary-list">
+          <div class="summary-row">
+            <span>Học viên:</span>
+            <strong id="eval-student-name">Học Viên HSK</strong>
+          </div>
+          <div class="summary-row">
+            <span>Thời gian buổi hiện tại:</span>
+            <strong id="eval-session-timer" style="color:var(--cinnabar);">00:00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Tổng thời lượng tích lũy:</span>
+            <strong id="eval-total-time">46 phút</strong>
+          </div>
+          <div class="summary-row">
+            <span>Điểm trung bình:</span>
+            <strong id="stat-avg-score" style="color:var(--jade);">95 / 100</strong>
+          </div>
+          <div class="summary-row">
+            <span>Chữ Hán đã viết thành thạo:</span>
+            <strong id="collection-count">5 / 150 chữ</strong>
+          </div>
+        </div>
+
+        <div class="char-collection-grid" id="char-collection-grid"></div>
+      </div>
+    </aside>
+
+    <!-- CỘT PHẢI: BÀI HỌC ĐANG MỞ -->
+    <section class="workspace">
+      <!-- TIÊU ĐỀ BÀI HỌC & BẠN ĐỒNG HÀNH TIỂU LONG -->
+      <div class="scroll-hero">
+        <div class="scroll-roller left" aria-hidden="true"></div>
+        <div class="scroll-hero-body">
+          <div class="scroll-hero-text">
+            <span id="active-lesson-tag" class="lesson-tag">HSK 1 • BÀI 1</span>
+            <h1 id="active-lesson-title">
+              <span class="cn-title-brush">你好</span>
+              <span class="vn-title-serif">— Nǐ hǎo — Xin chào!</span>
+            </h1>
+            <div id="active-lesson-fun-hook" class="companion-hook-banner">
+              🐼 Chào hỏi kiểu người bản xứ: Đừng chỉ nói "Nỉ hảo", hãy xem cách người Trung Quốc biến âm cực mượt!
+            </div>
+            <div id="active-lesson-sessions" class="session-tags-row"></div>
+          </div>
+          <div class="scroll-hero-seal">
+            <div class="xp-seal-box">
+              <span class="xp-seal-top">THƯỞNG</span>
+              <strong id="active-lesson-xp">+120</strong>
+              <span class="xp-seal-bot">XP</span>
+            </div>
+          </div>
+        </div>
+        <div class="scroll-roller right" aria-hidden="true"></div>
+      </div>
+
+      <!-- 6 BƯỚC HỌC TẬP RÕ RÀNG (ĐỦ 4 KỸ NĂNG: TỪ VỰNG/NÓI • NGHE • ĐỌC & NGỮ PHÁP • VIDEO • VIẾT • KIỂM TRA) -->
+      <nav class="stage-tabs stage-tabs-6" aria-label="6 bước học tập">
+        <button class="stage-tab active" data-stage="vocab" onclick="switchStage('vocab')">
+          <span class="tab-step">1</span> Từ Vựng & Nói 🎙️
+        </button>
+        <button class="stage-tab" data-stage="dialogue" onclick="switchStage('dialogue')">
+          <span class="tab-step">2</span> Luyện Nghe 🎧
+        </button>
+        <button class="stage-tab" data-stage="slides" onclick="switchStage('slides')">
+          <span class="tab-step">3</span> Luyện Đọc & Ngữ Pháp 📖
+        </button>
+        <button class="stage-tab" data-stage="video" onclick="switchStage('video')">
+          <span class="tab-step">4</span> Video Bài Giảng 🎬
+        </button>
+        <button class="stage-tab" data-stage="writing" onclick="switchStage('writing')">
+          <span class="tab-step">5</span> Luyện Viết 🖌️
+        </button>
+        <button class="stage-tab" data-stage="quiz" onclick="switchStage('quiz')">
+          <span class="tab-step">6</span> Thử Thách Quiz 🏆
+        </button>
+      </nav>
+
+      <!-- BƯỚC 1: TỪ VỰNG, MẸO NHỚ VUI & LUYỆN PHÁT ÂM -->
+      <div id="stage-vocab" class="stage-panel active">
+        <div class="stage-toolbar">
+          <div class="step-instruction">
+            <strong>Bước 1: Học từ mới qua Mẹo nhớ chiết tự & Luyện nói</strong> — Xem câu chuyện giải thích chữ Hán, các câu giao tiếp mẫu và bấm thu âm để chấm điểm giọng đọc.
+          </div>
+          <div class="vocab-counter" id="vocab-counter">Từ 1 / 6</div>
+        </div>
+
+        <div class="flashcard-wrapper">
+          <div class="xuan-flashcard" id="current-flashcard">
+            <span class="corner-ornament tl"></span>
+            <span class="corner-ornament tr"></span>
+            <span class="corner-ornament bl"></span>
+            <span class="corner-ornament br"></span>
+
+            <div class="flashcard-top-meta">
+              <span class="pos-tag" id="fc-pos">Đại từ</span>
+              <span class="radical-tag" id="fc-radical">Bộ thủ: 亻(Nhân đứng)</span>
+            </div>
+
+            <div class="fc-hanzi-frame">
+              <div class="fc-hanzi" id="fc-hanzi">你</div>
+            </div>
+            <div class="fc-pinyin" id="fc-pinyin">nǐ</div>
+            <div class="fc-meaning" id="fc-meaning">Bạn, anh, chị</div>
+
+            <!-- HỘP MẸO NHỚ VUI (FUN MNEMONIC STORY) -->
+            <div id="fc-mnemonic-box" class="fc-mnemonic-box"></div>
+
+            <!-- DANH SÁCH NHIỀU CÂU VÍ DỤ THỰC TẾ (BẤM ĐỂ NGHE TỪNG CÂU) -->
+            <div class="fc-example-box">
+              <div class="fc-ex-label">💬 Các câu giao tiếp thực tế (Chạm vào câu bất kỳ để nghe):</div>
+              <div id="fc-examples-list" class="fc-examples-list"></div>
+            </div>
+
+            <div class="fc-actions">
+              <button class="btn btn-ink" onclick="speakCurrentVocab()">
+                🔊 Nghe đọc mẫu
+              </button>
+              <button class="btn btn-bamboo" onclick="playRealMp3ForVocab()">
+                💿 Nghe băng gốc
+              </button>
+              <button class="btn btn-cinnabar" id="btn-record-speech" onclick="startPronunciationCheck()">
+                🎙️ Thu âm luyện đọc
+              </button>
+            </div>
+
+            <div id="speech-feedback" class="speech-feedback hidden"></div>
+          </div>
+
+          <div class="flashcard-nav">
+            <button class="btn btn-outline-ink" onclick="prevVocab()">⬅️ Từ trước</button>
+            <button class="btn btn-cinnabar" onclick="nextVocab()">Từ tiếp theo ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: LUYỆN NGHE CHỦ ĐỘNG (TỐC ĐỘ CHẬM 0.75X + MINI-GAME NGHE BẮT TỪ) -->
+      <div id="stage-dialogue" class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="step-instruction">
+            <strong>Bước 2: Luyện kỹ năng Nghe (Listening) theo cấp độ</strong> — Bạn có thể chọn tốc độ <strong>Chậm 0.75x</strong> để nghe rõ từng âm hoặc tắt chữ Hán để luyện phản xạ tai.
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <div class="speed-pill-group">
+              <span>Tốc độ băng:</span>
+              <button id="btn-speed-slow" class="mode-pill" onclick="setAudioPlaybackSpeed(0.75)">🐢 Chậm 0.75x</button>
+              <button id="btn-speed-normal" class="mode-pill active" onclick="setAudioPlaybackSpeed(1.0)">🐇 Chuẩn 1.0x</button>
+            </div>
+            <label class="toggle-pinyin">
+              <input type="checkbox" id="chk-show-pinyin" checked onchange="renderDialogues()" />
+              <span>Hiện Pinyin</span>
+            </label>
+            <label class="toggle-pinyin">
+              <input type="checkbox" id="chk-blind-listen" onchange="renderDialogues()" />
+              <span>🙈 Ẩn chữ để luyện tai</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="dialogue-list" class="dialogue-list"></div>
+
+        <!-- MINI-GAME LUYỆN NGHE BẮT TỪ (LISTENING DICTATION CATCH) -->
+        <div id="listening-dictation-box" class="listening-dictation-box"></div>
+      </div>
+
+      <!-- BƯỚC 3: LUYỆN ĐỌC HIỂU TƯƠNG TÁC (INTERACTIVE READING STORY) & NGỮ PHÁP -->
+      <div id="stage-slides" class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="step-instruction">
+            <strong>Bước 3: Luyện kỹ năng Đọc hiểu (Reading) & Ngữ pháp</strong> — Đọc đoạn truyện ngắn bên dưới (chạm vào từ bất kỳ để tra nghĩa & nghe phát âm ngay) rồi trả lời câu hỏi đọc hiểu.
+          </div>
+        </div>
+
+        <!-- KHUNG TRUYỆN ĐỌC HIỂU TƯƠNG TÁC (CLICK-TO-TRANSLATE READING PASSAGE) -->
+        <div id="interactive-reading-container" class="interactive-reading-container"></div>
+
+        <h4 style="font-family:'Noto Serif SC',serif;margin:22px 0 12px;font-size:18px;">📜 Cẩm Nang Ngữ Pháp & Ví Dụ Minh Họa</h4>
+        <div id="slides-container" class="slides-container"></div>
+      </div>
+
+      <!-- BƯỚC 4: VIDEO BÀI GIẢNG -->
+      <div id="stage-video" class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="step-instruction">
+            <strong>Bước 4: Video bài giảng</strong> — Xem video hướng dẫn chi tiết của giáo viên cho bài học này.
+          </div>
+        </div>
+        <div id="teacher-video-container" class="teacher-video-container"></div>
+      </div>
+
+      <!-- BƯỚC 5: TẬP VIẾT CHỮ HÁN -->
+      <div id="stage-writing" class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="step-instruction">
+            <strong>Bước 5: Tập viết chữ Hán</strong> — Chọn chữ bên trái, dùng chuột hoặc bút cảm ứng/ngón tay trên iPad kéo từng nét theo đúng thứ tự vào ô giấy.
+          </div>
+        </div>
+
+        <div class="writing-studio">
+          <div class="writing-char-selector" id="writing-char-selector"></div>
+
+          <div class="writing-canvas-area">
+            <div class="desk-accessories">
+              <div class="brush-rest-badge">🖌️ Bảng Tập Viết Tuyên Chỉ</div>
+              <div class="writing-mode-pills">
+                <button id="btn-wmode-guided" class="mode-pill active" onclick="setWritingPracticeMode('guided')">
+                  Có nét mờ hướng dẫn
+                </button>
+                <button id="btn-wmode-freehand" class="mode-pill" onclick="setWritingPracticeMode('freehand')">
+                  Tự viết không khuôn
+                </button>
+              </div>
+            </div>
+
+            <div class="char-meta-banner">
+              <div id="writing-current-char" class="big-char-badge">你</div>
+              <div>
+                <div id="writing-current-pinyin" class="writing-pinyin">nǐ</div>
+                <div id="writing-current-meaning" class="writing-meaning">Bạn (7 nét)</div>
+              </div>
+            </div>
+
+            <div class="calligraphy-score-hud">
+              <div class="hud-item">
+                <span class="hud-label">Số nét</span>
+                <strong id="hud-stroke-progress">0 / 7 nét</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">Lệch nét</span>
+                <strong id="hud-mistakes" style="color:var(--cinnabar);">0 lỗi</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">Điểm viết</span>
+                <strong id="hud-live-score" style="color:var(--jade);">100 / 100</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">Đánh giá</span>
+                <strong id="hud-grade-seal">🏵️ Tuyệt Bút</strong>
+              </div>
+            </div>
+
+            <div class="hanzi-grid-box">
+              <div id="hanzi-writer-target"></div>
+            </div>
+
+            <div id="writing-status-msg" class="writing-status-msg">
+              Nhấn giữ chuột hoặc chạm tay lên ô chữ để viết nét đầu tiên.
+            </div>
+
+            <div class="writing-controls">
+              <button class="btn btn-outline-ink" onclick="animateCurrentCharacter()">
+                👁️ Xem viết mẫu
+              </button>
+              <button class="btn btn-cinnabar" onclick="startCurrentCharacterQuiz()">
+                🖌️ Viết lại từ đầu
+              </button>
+              <button class="btn btn-bamboo" onclick="giveStrokeHint()">
+                💡 Gợi ý nét tiếp theo
+              </button>
+              <button class="btn btn-ink" onclick="speakText(currentWritingChar)">
+                🔊 Nghe phát âm
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CẤP ĐỘ 2 CỦA KỸ NĂNG VIẾT: LUYỆN VIẾT CỤM TỪ & ĐẶT CÂU HOÀN CHỈNH THEO TÌNH HUỐNG -->
+        <div id="sentence-writing-practice-box" class="sentence-writing-practice-box"></div>
+      </div>
+
+      <!-- BƯỚC 6: BÀI TẬP KIỂM TRA -->
+      <div id="stage-quiz" class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="step-instruction">
+            <strong>Bước 6: Bài tập kiểm tra</strong> — Hoàn thành các câu hỏi nghe và ghép câu để ghi nhận hoàn thành bài học.
+          </div>
+          <div id="quiz-progress-text" class="vocab-counter">Câu 1 / 2</div>
+        </div>
+
+        <div class="quiz-progress-bar">
+          <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 20%"></div>
+        </div>
+
+        <div id="quiz-card-container" class="quiz-card-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL HƯỚNG DẪN CƠ BẢN CHO NGƯỜI HỌC LẦN ĐẦU (FIRST-TIME ONBOARDING) -->
+  <div id="onboarding-modal" class="onboarding-modal-backdrop hidden">
+    <div class="onboarding-modal-card">
+      <div class="cinnabar-seal" style="margin:0 auto 12px;"><span>指南</span></div>
+      <h2 style="text-align:center;font-family:'Noto Serif SC',serif;margin-bottom:6px;">
+        Chào Mừng Bạn Đến Với Phòng Học HSK Trực Tuyến
+      </h2>
+      <p class="muted-text" style="text-align:center;margin-bottom:18px;">
+        Hướng dẫn nhanh 4 bước để bạn học hiệu quả nhất trên iPad và Máy tính:
+      </p>
+
+      <div class="onboarding-steps-grid">
+        <div class="onboarding-step-box">
+          <span class="feature-seal">1</span>
+          <div>
+            <strong>Chọn Trình Độ & Bài Học (Cột Trái)</strong>
+            <p>Bấm nút <strong>"🎓 Cấp độ"</strong> ở thanh trên cùng để chọn từ HSK 1 đến HSK 6, sau đó chọn Bài học ở danh sách bên trái.</p>
+          </div>
+        </div>
+        <div class="onboarding-step-box">
+          <span class="feature-seal">2</span>
+          <div>
+            <strong>Học Từ Vựng, Nghe Hội Thoại & Luyện Nói (Bước 1–4)</strong>
+            <p>Nghe băng ghi âm chuẩn giáo trình, bấm nút <strong>"🎙️ Thu âm luyện đọc"</strong> để hệ thống chấm điểm phát âm và xem Video bài giảng.</p>
+          </div>
+        </div>
+        <div class="onboarding-step-box">
+          <span class="feature-seal">3</span>
+          <div>
+            <strong>Tập Viết Chữ Hán Trên Ô Giấy Mễ (Bước 5)</strong>
+            <p>Dùng chuột hoặc bút cảm ứng iPad tô theo nét chữ. Hệ thống chấm điểm từng nét và lưu chữ bạn đã viết vào bộ sưu tập Ấn chương.</p>
+          </div>
+        </div>
+        <div class="onboarding-step-box">
+          <span class="feature-seal">4</span>
+          <div>
+            <strong>Làm Bài Tập Kiểm Tra & Lưu Tiến Độ (Bước 6)</strong>
+            <p>Hoàn thành bài kiểm tra cuối mỗi bài để nhận điểm XP. Toàn bộ thời lượng học và kết quả được tự động lưu vào tài khoản của bạn.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-cinnabar" style="padding:12px 32px;font-size:15px;" onclick="closeOnboardingModal()">
+          Đã Hiểu — Bắt Đầu Học Ngay ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="global-audio-player"></audio>
+  <script src="/app.js"></script>
+</body>
+</html>

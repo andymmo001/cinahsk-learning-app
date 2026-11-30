@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.DS_Store
+
+# Environment variables & secrets (Configure in Coolify Environment Variables)
+.env
+.env.local
+
+# Heavy raw textbooks & audio uploads (Keep in Coolify Persistent Volume / data & /books)
+books/
+HSK1/
+HSK2/
+HSK3/
+HSK4/
+HSK5/
+HSK6/
+data/uploads/
+data/raw_pdfs/
+*.pdf
+*.zip

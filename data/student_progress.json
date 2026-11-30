@@ -1,0 +1,18 @@
+{
+  "studentName": "Học viên HSK",
+  "xp": 360,
+  "streakDays": 5,
+  "hearts": 5,
+  "levelTitle": "Tân Thủ Nhập Môn",
+  "completedLessons": [
+    "hsk1-lesson-1"
+  ],
+  "collectedCharacters": [
+    "你",
+    "好",
+    "您",
+    "们",
+    "不"
+  ],
+  "lastStudyDate": "2026-11-20"
+}

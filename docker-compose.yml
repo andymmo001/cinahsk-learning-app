@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  hsk-learning-app:
+    build: .
+    container_name: hsk-learning-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - WP_SITE_URL=${WP_SITE_URL}
+      - WP_ADMIN_USER=${WP_ADMIN_USER}
+      - WP_APP_PASSWORD=${WP_APP_PASSWORD}
+      - WP_WEBHOOK_SECRET=${WP_WEBHOOK_SECRET}
+    volumes:
+      - hsk_persistent_data:/app/data
+
+volumes:
+  hsk_persistent_data:

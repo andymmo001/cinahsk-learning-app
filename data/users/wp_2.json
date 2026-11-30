@@ -1,0 +1,84 @@
+{
+  "userId": "wp_2",
+  "wpUserId": 1,
+  "studentName": "Học Viên HSK",
+  "email": "andymmo001@gmail.com",
+  "accountStatus": "active",
+  "selectedLevel": "HSK 1",
+  "xp": 395,
+  "streakDays": 5,
+  "levelTitle": "Thư Sinh Nhập Môn",
+  "totalStudySeconds": 10380,
+  "averageScore": 95,
+  "completedLessons": [
+    "hsk1-lesson-1"
+  ],
+  "collectedCharacters": [
+    "你",
+    "好",
+    "您",
+    "们",
+    "不"
+  ],
+  "lessonEvaluations": {
+    "hsk1-lesson-1": {
+      "quizScore": 95,
+      "writingScore": 100,
+      "speakingScore": 94,
+      "timeSpentSeconds": 1200,
+      "completedAt": "2026-11-21T15:51:17.163Z",
+      "lessonId": "hsk1-lesson-1",
+      "updatedAt": "2026-11-21T15:53:48.483Z"
+    }
+  },
+  "historyLogs": [
+    {
+      "activity_type": "interactive_quiz",
+      "lesson_id": "hsk1-lesson-1",
+      "activity_detail": "Hoàn thành bài tập (+15 XP)",
+      "score": 100,
+      "xp_earned": 15,
+      "duration_seconds": 0,
+      "created_at": "2026-11-28 10:10:56"
+    },
+    {
+      "activity_type": "interactive_quiz",
+      "lesson_id": "hsk1-lesson-1",
+      "activity_detail": "Hoàn thành bài tập (+15 XP)",
+      "score": 100,
+      "xp_earned": 15,
+      "duration_seconds": 0,
+      "created_at": "2026-11-28 10:10:51"
+    },
+    {
+      "activity_type": "calligraphy_writing",
+      "lesson_id": "hsk1-lesson-1",
+      "activity_detail": "Hoàn thành tập viết chữ 「你」",
+      "score": 100,
+      "xp_earned": 25,
+      "duration_seconds": 20,
+      "created_at": "2026-11-21 15:53:48"
+    },
+    {
+      "activity_type": "writing_mastery",
+      "lesson_id": "hsk1-lesson-1",
+      "activity_detail": "Hoàn thành tập viết chữ 你 (7 nét) — 100/100 điểm",
+      "score": 100,
+      "xp_earned": 25,
+      "duration_seconds": 45,
+      "created_at": "2026-11-21 15:51:17"
+    },
+    {
+      "activity_type": "lesson_completed",
+      "lesson_id": "hsk1-lesson-1",
+      "activity_detail": "Hoàn thành Bài 1: 你好 (Xin chào!)",
+      "score": 95,
+      "xp_earned": 120,
+      "duration_seconds": 1200,
+      "created_at": "2026-11-21 15:51:17"
+    }
+  ],
+  "lastStudyDate": "2026-11-28",
+  "phone": "0912345678",
+  "phoneVerified": "verified"
+}
