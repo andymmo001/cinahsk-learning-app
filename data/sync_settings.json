@@ -1,7 +1,15 @@
 {
-  "wpSiteUrl": "",
+  "wpSiteUrl": "https://cinahsk.edu.vn",
   "autoSyncEnabled": true,
   "requireAuthInProduction": false,
-  "lastSyncAt": "2026-11-30T04:14:09.112Z",
+  "r2Config": {
+    "accountId": "e475ff3ed6736c2f4f14b297d657bcb0",
+    "accessKeyId": "96dc79fadafeb02d22007abb745a589f",
+    "bucketName": "hsk-learning-storage",
+    "s3Endpoint": "https://e475ff3ed6736c2f4f14b297d657bcb0.r2.cloudflarestorage.com",
+    "publicCdnUrl": "https://cdn.cinahsk.edu.vn",
+    "enabled": true
+  },
+  "lastSyncAt": "2026-11-30T04:39:39.124Z",
   "lastSyncStatus": "Đồng bộ thành công (200)"
 }

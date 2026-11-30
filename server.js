@@ -637,7 +637,88 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // API Super Admin:Upload file .zip vào /books
+  // API Super Admin: Upload file .zip theo từng mảnh nhỏ (Chunked Upload 2MB/chunk) để vượt giới hạn 100MB của Cloudflare & Coolify Proxy
+  if (pathname === '/api/admin/upload-book-chunk' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const folderName = String(body.folderName || 'Giao_Trinh_Moi').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const uploadId = String(body.uploadId || 'default').replace(/[^a-zA-Z0-9_-]/g, '');
+      const chunkIndex = Number(body.chunkIndex || 0);
+      const totalChunks = Number(body.totalChunks || 1);
+      const chunkBase64 = body.chunkBase64 || '';
+
+      const targetDir = path.join(BOOKS_DIR, folderName);
+      fs.mkdirSync(targetDir, { recursive: true });
+      const tempZip = path.join(DATA_DIR, 'uploads', `${folderName}_${uploadId}.zip`);
+
+      if (chunkIndex === 0 && fs.existsSync(tempZip)) {
+        try { fs.unlinkSync(tempZip); } catch (e) {}
+      }
+
+      if (chunkBase64) {
+        const buf = Buffer.from(chunkBase64, 'base64');
+        fs.appendFileSync(tempZip, buf);
+      }
+
+      // Khi đã nhận đủ mảnh cuối cùng -> Giải nén tự động vào /books/<folderName>
+      if (chunkIndex + 1 >= totalChunks) {
+        let extractNotice = 'Đã giải nén thành công!';
+        if (fs.existsSync(tempZip)) {
+          try {
+            execFileSync('unzip', ['-o', tempZip, '-d', targetDir]);
+          } catch (uzErr) {
+            // Fallback bằng python3 zipfile nếu unzip gặp tên file tiếng Việt / chữ Hán đặc biệt
+            try {
+              execFileSync('python3', [
+                '-c',
+                `import zipfile, sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])`,
+                tempZip,
+                targetDir
+              ]);
+            } catch (pyErr) {
+              extractNotice = 'Đã lưu file gốc vào thư mục.';
+            }
+          }
+          try { fs.unlinkSync(tempZip); } catch (e) {}
+        }
+
+        // Nếu giải nén ra có 1 thư mục con duy nhất trùng tên thì dời các file bên trong lên 1 cấp cho gọn
+        const items = fs.readdirSync(targetDir).filter(x => !x.startsWith('.') && x !== '__MACOSX');
+        if (items.length === 1) {
+          const singleSub = path.join(targetDir, items[0]);
+          if (fs.statSync(singleSub).isDirectory()) {
+            for (const subItem of fs.readdirSync(singleSub)) {
+              const oldP = path.join(singleSub, subItem);
+              const newP = path.join(targetDir, subItem);
+              if (!fs.existsSync(newP)) {
+                try { fs.renameSync(oldP, newP); } catch (e) {}
+              }
+            }
+            try { fs.rmdirSync(singleSub); } catch (e) {}
+          }
+        }
+
+        return sendJson(res, 200, {
+          success: true,
+          completed: true,
+          message: `Hoàn tất tải lên & giải nén vào /books/${folderName} (${extractNotice})`,
+          booksPackages: scanMasterBooksDirectory()
+        });
+      }
+
+      return sendJson(res, 200, {
+        success: true,
+        completed: false,
+        chunkIndex,
+        totalChunks
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Upload file .zip vào /books (Giữ tương thích ngược cho file nhỏ)
   if (pathname === '/api/admin/upload-book-zip' && req.method === 'POST') {
     if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
     try {

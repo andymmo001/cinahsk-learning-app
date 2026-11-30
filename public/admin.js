@@ -332,37 +332,82 @@ async function deleteBookSingleFile(folderName, fileName) {
   }
 }
 
+function arrayBufferToBase64(buffer) {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  const len = bytes.byteLength;
+  const step = 32768;
+  for (let i = 0; i < len; i += step) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  }
+  return btoa(binary);
+}
+
 async function uploadAndExtractBookZip() {
   const folderName = document.getElementById('zip-folder-name').value.trim() || 'HSK_Giao_Trinh_Moi';
   const fileInput = document.getElementById('zip-file-input');
   const logBox = document.getElementById('zip-upload-log');
   logBox.classList.remove('hidden');
-  logBox.textContent = `Đang giải nén vào /books/${folderName}...`;
 
-  let zipBase64 = null;
-  if (fileInput.files && fileInput.files[0]) {
-    const file = fileInput.files[0];
-    zipBase64 = await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.readAsDataURL(file);
-    });
+  if (!fileInput.files || !fileInput.files[0]) {
+    logBox.textContent = `⚠️ Vui lòng chọn một file .zip trước khi bấm Upload!`;
+    return;
   }
 
-  const res = await fetch('/api/admin/upload-book-zip', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Admin-Token': adminState.adminToken
-    },
-    body: JSON.stringify({ folderName, zipBase64 })
-  });
-  const data = await res.json();
-  if (data.success) {
-    adminState.booksPackages = data.booksPackages;
-    document.getElementById('kpi-total-books').textContent = data.booksPackages.length;
-    renderBooksAndCourseCreator();
-    logBox.textContent = `✅ Đã giải nén học liệu vào /books/${folderName}`;
+  const file = fileInput.files[0];
+  const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB mỗi gói (Vượt hoàn toàn giới hạn của Cloudflare & Coolify Proxy)
+  const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
+  const uploadId = Date.now().toString(36);
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+
+  logBox.textContent = `📦 Bắt đầu tải lên "${file.name}" (${sizeMB} MB) theo ${totalChunks} gói nhỏ (2MB/gói) vào /books/${folderName}...`;
+
+  try {
+    for (let idx = 0; idx < totalChunks; idx++) {
+      const start = idx * CHUNK_SIZE;
+      const end = Math.min(file.size, start + CHUNK_SIZE);
+      const blobSlice = file.slice(start, end);
+      const arrayBuf = await blobSlice.arrayBuffer();
+      const chunkBase64 = arrayBufferToBase64(arrayBuf);
+
+      const pct = Math.round(((idx + 1) / totalChunks) * 100);
+      logBox.textContent = `⏳ Đang tải gói ${idx + 1}/${totalChunks} (${pct}% — ${sizeMB} MB)...` +
+        (idx + 1 === totalChunks ? `\n🔄 Đang giải nén file .zip trên Server...` : '');
+
+      const res = await fetch('/api/admin/upload-book-chunk', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Token': adminState.adminToken
+        },
+        body: JSON.stringify({
+          folderName,
+          uploadId,
+          chunkIndex: idx,
+          totalChunks,
+          chunkBase64
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+      }
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || 'Lỗi khi tải gói dữ liệu');
+      }
+
+      if (data.completed) {
+        adminState.booksPackages = data.booksPackages;
+        document.getElementById('kpi-total-books').textContent = data.booksPackages.length;
+        renderBooksAndCourseCreator();
+        logBox.textContent = `✅ 100% HOÀN TẤT! ${data.message}`;
+      }
+    }
+  } catch (err) {
+    logBox.textContent = `❌ Lỗi tải lên: ${err.message}`;
   }
 }
 
