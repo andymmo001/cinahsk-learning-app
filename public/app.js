@@ -32,10 +32,20 @@ let currentWritingChar = '你';
 let currentCharObject = null;
 let writingPracticeMode = 'guided';
 let currentQuizState = { totalStrokes: 7, completedStrokes: 0, mistakes: 0, score: 100 };
-let currentAudioSpeed = 1.0;
+let currentAudioSpeed = 0.75; // Mặc định chậm lại ở 0.75x phù hợp với trình độ người mới học HSK 1-2
 let caughtListeningWords = [];
 let showReadingPinyin = true;
 let showReadingTranslation = false;
+
+// Bảng quy chuẩn tốc độ âm thanh tự động theo cấp độ HSK của học viên
+function getRecommendedSpeedForLevel(levelStr = 'HSK 1') {
+  const lv = String(levelStr).toUpperCase();
+  if (lv.includes('HSK 1')) return 0.75;
+  if (lv.includes('HSK 2')) return 0.80;
+  if (lv.includes('HSK 3')) return 0.85;
+  if (lv.includes('HSK 4')) return 0.90;
+  return 1.0;
+}
 
 // Bộ đếm thời lượng học thực tế (Tự động lưu mỗi 30 giây)
 setInterval(() => {
@@ -221,6 +231,8 @@ function chooseHskLevel(courseId, levelName) {
     appState.activeCourse = foundCourse;
     appState.activeLesson = foundCourse.lessons[0];
     appState.progress.selectedLevel = levelName;
+    // Tự động điều chỉnh tốc độ giọng đọc & băng MP3 phù hợp với trình độ vừa chọn
+    setAudioPlaybackSpeed(getRecommendedSpeedForLevel(levelName));
     awardXp(0, [], null, 0, levelName);
     renderTopStats();
     renderHskLevelSelector();
@@ -480,14 +492,36 @@ function nextVocab() {
   renderVocabStage();
 }
 
+// Giọng đọc AI (SpeechSynthesis) tự động kéo dài âm và giảm tốc độ theo cấp độ HSK,
+// đặc biệt với từ ngắn (1-2 chữ Hán) sẽ đọc chậm rãi 2 lần (Lần 1 chậm rãi -> Nghỉ nhịp -> Lần 2 rõ từng chữ)
+let activeTtsTimer = null;
 function speakText(text) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'zh-CN';
-    utter.rate = 0.86;
-    window.speechSynthesis.speak(utter);
+  if (!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  if (activeTtsTimer) clearTimeout(activeTtsTimer);
+
+  const cleanText = String(text).trim();
+  // Quy đổi tốc độ đọc TTS chậm hơn MP3 một nhịp để rõ thanh điệu (1, 2, 3, 4)
+  const ttsRate = Math.max(0.55, Number((currentAudioSpeed * 0.85).toFixed(2)));
+
+  const utter1 = new SpeechSynthesisUtterance(cleanText);
+  utter1.lang = 'zh-CN';
+  utter1.rate = ttsRate;
+  utter1.pitch = 1.0;
+
+  // Nếu là từ đơn hoặc cụm ngắn (<= 4 ký tự) ở trình độ sơ cấp -> Tự động đọc lặp lại lần 2 chậm hơn nữa sau 650ms để âm dài và thấm vào tai học viên
+  if (cleanText.length <= 4 && currentAudioSpeed <= 0.85) {
+    utter1.onend = () => {
+      activeTtsTimer = setTimeout(() => {
+        const utter2 = new SpeechSynthesisUtterance(cleanText.split('').join('，'));
+        utter2.lang = 'zh-CN';
+        utter2.rate = Math.max(0.5, Number((ttsRate - 0.08).toFixed(2)));
+        window.speechSynthesis.speak(utter2);
+      }, 650);
+    };
   }
+
+  window.speechSynthesis.speak(utter1);
 }
 
 function speakCurrentVocab() {
@@ -505,16 +539,35 @@ function playRealMp3ForVocab() {
 function playAudioUrl(url) {
   const player = document.getElementById('global-audio-player');
   player.src = url;
+  // Giữ nguyên cao độ giọng nói tự nhiên (không bị trầm/méo giọng khi làm chậm file MP3)
+  player.preservesPitch = true;
+  player.mozPreservesPitch = true;
+  player.webkitPreservesPitch = true;
   player.playbackRate = currentAudioSpeed;
   player.play().catch(() => {});
 }
 
 function setAudioPlaybackSpeed(speed) {
   currentAudioSpeed = speed;
-  document.getElementById('btn-speed-slow')?.classList.toggle('active', speed < 1.0);
+  document.getElementById('btn-speed-06')?.classList.toggle('active', speed === 0.6);
+  document.getElementById('btn-speed-slow')?.classList.toggle('active', speed === 0.75 || speed === 0.8);
+  document.getElementById('btn-speed-085')?.classList.toggle('active', speed === 0.85 || speed === 0.9);
   document.getElementById('btn-speed-normal')?.classList.toggle('active', speed === 1.0);
+
+  const topSelect = document.getElementById('global-speed-select');
+  if (topSelect) {
+    if (speed <= 0.6) topSelect.value = '0.6';
+    else if (speed <= 0.8) topSelect.value = '0.75';
+    else if (speed <= 0.9) topSelect.value = '0.85';
+    else topSelect.value = '1';
+  }
+
   const player = document.getElementById('global-audio-player');
-  if (player) player.playbackRate = speed;
+  if (player) {
+    player.preservesPitch = true;
+    player.playbackRate = speed;
+  }
+  renderDialogues();
 }
 
 function startPronunciationCheck() {

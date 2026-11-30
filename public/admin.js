@@ -464,32 +464,160 @@ async function uploadAndExtractBookZip() {
   }
 }
 
-async function createCourseFromBook() {
+let currentCourseBlueprint = null;
+
+async function previewCourseBlueprint() {
   const sourceBookFolder = document.getElementById('create-course-book-source').value;
   const hskLevel = document.getElementById('create-course-level').value;
-  const courseTitle = document.getElementById('create-course-title').value.trim() || `Khóa học ${hskLevel}`;
-  const teacherVideoUrl = document.getElementById('create-course-video').value.trim();
-  const logBox = document.getElementById('create-course-log');
+  const courseTitle = document.getElementById('create-course-title').value.trim() || `Khóa học ${hskLevel} (${sourceBookFolder})`;
+  const previewBox = document.getElementById('course-blueprint-preview-box');
 
-  logBox.classList.remove('hidden');
-  logBox.textContent = `Đang xử lý học liệu từ /books/${sourceBookFolder}...`;
-
-  const res = await fetch('/api/admin/create-course', {
+  const res = await fetch('/api/admin/preview-course-structure', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Admin-Token': adminState.adminToken
     },
-    body: JSON.stringify({ courseTitle, hskLevel, sourceBookFolder, teacherVideoUrl })
+    body: JSON.stringify({ courseTitle, hskLevel, sourceBookFolder })
   });
   const data = await res.json();
-  if (data.success) {
+  if (!data.success || !data.blueprint) {
+    alert(data.error || 'Không thể phân tích cấu trúc học liệu');
+    return;
+  }
+
+  const bp = data.blueprint;
+  currentCourseBlueprint = bp;
+  previewBox.classList.remove('hidden');
+
+  document.getElementById('bp-title').textContent = `${bp.courseTitle} — [${bp.hskLevel}]`;
+  document.getElementById('bp-badge').textContent = `${bp.totalLessons} Bài • ${bp.totalSessions} Buổi`;
+
+  document.getElementById('bp-summary-metrics').innerHTML = `
+    <div class="raw-file-row">
+      <span>📂 Nguồn học liệu gốc:</span>
+      <strong>/books/${escAttr(bp.sourceBookFolder)} (${bp.pdfCount} Sách PDF • ${bp.mp3Count} File MP3)</strong>
+    </div>
+    <div class="raw-file-row">
+      <span>📚 Tổng số Bài học & Buổi học dự kiến:</span>
+      <strong style="color:var(--cinnabar);">${bp.totalLessons} Bài học lớn (${bp.totalSessions} Buổi học × 20 phút)</strong>
+    </div>
+    <div class="raw-file-row">
+      <span>🔤 Khối lượng từ vựng & Kỹ năng:</span>
+      <strong>~${bp.estimatedVocab} từ vựng • Đủ 4 kỹ năng: Nghe, Nói, Đọc, Viết</strong>
+    </div>
+    <div class="raw-file-row">
+      <span>🐢 Tốc độ âm thanh chuẩn hóa cho cấp độ ${escAttr(bp.hskLevel)}:</span>
+      <strong style="color:var(--jade);">${escAttr(bp.recommendedAudioSpeed)}</strong>
+    </div>
+  `;
+
+  document.getElementById('bp-lessons-list').innerHTML = bp.proposedLessons.map(item => `
+    <label style="display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border-bottom:1px dashed var(--paper-border);cursor:pointer;font-size:13px;">
+      <input type="checkbox" class="bp-lesson-checkbox" value="${item.lessonNumber}" checked style="margin-top:4px;" />
+      <div style="flex:1;">
+        <div>
+          <strong>Bài ${item.lessonNumber}: ${escAttr(item.title)} (${escAttr(item.pinyin)})</strong> — ${escAttr(item.vietnamese)}
+          <span class="badge-ink" style="margin-left:6px;font-size:11px;">${item.sessionsCount} buổi</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--ink-muted);">
+          📄 ${escAttr(item.pdfPages)} &nbsp;|&nbsp; 🎵 Băng nghe: ${escAttr(item.audioFiles)} &nbsp;|&nbsp; 🎯 ${escAttr(item.skillsIncluded)}
+        </div>
+      </div>
+    </label>
+  `).join('');
+}
+
+async function approveAndGenerateCourseLessons() {
+  const sourceBookFolder = document.getElementById('create-course-book-source').value;
+  const hskLevel = document.getElementById('create-course-level').value;
+  const courseTitle = document.getElementById('create-course-title').value.trim() || `Khóa học ${hskLevel} (${sourceBookFolder})`;
+  const teacherVideoUrl = document.getElementById('create-course-video').value.trim();
+
+  const checkedBoxes = Array.from(document.querySelectorAll('.bp-lesson-checkbox:checked'));
+  const selectedLessonNumbers = checkedBoxes.map(cb => Number(cb.value));
+
+  if (selectedLessonNumbers.length === 0) {
+    alert('Vui lòng tích chọn ít nhất 1 bài học trong danh sách cấu trúc khóa học!');
+    return;
+  }
+
+  const progWrap = document.getElementById('course-gen-progress-wrapper');
+  const progStatus = document.getElementById('course-gen-status');
+  const progCounter = document.getElementById('course-gen-counter');
+  const progBar = document.getElementById('course-gen-bar');
+  const progDetail = document.getElementById('course-gen-detail');
+  const logBox = document.getElementById('create-course-log');
+  const btnApprove = document.getElementById('btn-approve-create-course');
+
+  const total = selectedLessonNumbers.length;
+  const courseId = `course-${Date.now()}`;
+
+  progWrap.classList.remove('hidden');
+  logBox.classList.remove('hidden');
+  if (btnApprove) {
+    btnApprove.disabled = true;
+    btnApprove.textContent = '⏳ Đang tạo từng bài học...';
+  }
+
+  progBar.style.width = '0%';
+  progCounter.textContent = `0 / ${total} bài (0%)`;
+  progStatus.textContent = `🤖 Bắt đầu khởi tạo khóa học "${courseTitle}"...`;
+  logBox.textContent = `🚀 Bắt đầu tạo ${total} bài học từ thư mục /books/${sourceBookFolder}:`;
+
+  try {
+    for (let i = 0; i < total; i++) {
+      const lessonNum = selectedLessonNumbers[i];
+      progStatus.textContent = `⏳ Đang trích xuất PDF, ghép MP3 & sinh học liệu Bài ${lessonNum}...`;
+      progDetail.textContent = `Đang xử lý Bài ${lessonNum} (Tiến độ: ${i}/${total} bài hoàn tất)`;
+
+      const res = await fetch('/api/admin/generate-course-lesson-step', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Token': adminState.adminToken
+        },
+        body: JSON.stringify({
+          courseId,
+          courseTitle,
+          hskLevel,
+          sourceBookFolder,
+          teacherVideoUrl,
+          lessonNumber: lessonNum,
+          totalLessons: total
+        })
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || `Lỗi khi tạo Bài ${lessonNum}`);
+      }
+
+      const doneCount = i + 1;
+      const pct = Math.round((doneCount / total) * 100);
+      progBar.style.width = `${pct}%`;
+      progCounter.textContent = `${doneCount} / ${total} bài (${pct}%)`;
+      progDetail.textContent = `Vừa tạo xong Bài ${lessonNum}: ${data.lessonTitle}`;
+      logBox.textContent += `\n✅ [${doneCount}/${total}] Đã tạo xong Bài ${lessonNum}: ${data.lessonTitle}`;
+    }
+
+    progStatus.textContent = `🎉 Đã tạo hoàn tất ${total}/${total} bài học của khóa "${courseTitle}"!`;
+    progCounter.style.color = 'var(--jade)';
     await loadAdminOverview();
-    switchAdminTab('editor');
+
+    // Đưa khóa học vừa tạo vào Trình Biên Tập Trực Quan (Tab 3)
     const sel = document.getElementById('editor-lesson-select');
     if (sel) {
-      sel.value = `${data.course.id}::${data.course.lessons[0].id}`;
+      sel.value = `${courseId}::${courseId}-lesson-${selectedLessonNumbers[0]}`;
       loadLessonIntoEditor();
+    }
+  } catch (err) {
+    progStatus.textContent = `❌ Quá trình tạo bài học bị gián đoạn`;
+    logBox.textContent += `\n❌ Lỗi: ${err.message}`;
+  } finally {
+    if (btnApprove) {
+      btnApprove.disabled = false;
+      btnApprove.textContent = '✅ 2. Duyệt Cấu Trúc & Bắt Đầu Tạo Khóa Học';
     }
   }
 }

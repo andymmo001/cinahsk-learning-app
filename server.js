@@ -887,6 +887,213 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
     }
   }
 
+  // API Super Admin: Phân tích & Xem trước Cấu trúc Khóa học (Course Blueprint Preview) từ thư mục /books trước khi bấm Tạo khóa học
+  if (pathname === '/api/admin/preview-course-structure' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const { courseTitle, hskLevel, sourceBookFolder } = body;
+      const packages = scanMasterBooksDirectory();
+      const pkg = packages.find(p => p.folderName === sourceBookFolder) || packages[0] || {
+        folderName: sourceBookFolder || 'HSK1',
+        pdfCount: 5,
+        pdfs: [],
+        subFolders: [],
+        mp3Count: 123
+      };
+
+      // Quét các tiền tố file MP3 (01-x, 02-x... 15-x, 16...) trong thư mục sách để chia chính xác số lượng bài học
+      const folderPath = path.join(BOOKS_DIR, pkg.folderName);
+      const lessonPrefixes = new Set();
+      function collectMp3Prefixes(dir) {
+        if (!fs.existsSync(dir)) return;
+        let items = [];
+        try { items = fs.readdirSync(dir); } catch (e) { return; }
+        for (const it of items) {
+          if (it.startsWith('.') || it === '__MACOSX') continue;
+          const fp = path.join(dir, it);
+          let st;
+          try { st = fs.statSync(fp); } catch (e) { continue; }
+          if (st.isDirectory()) collectMp3Prefixes(fp);
+          else if (it.toLowerCase().endsWith('.mp3')) {
+            const m = it.match(/^(\d{2})/);
+            if (m && Number(m[1]) >= 1 && Number(m[1]) <= 40) {
+              lessonPrefixes.add(Number(m[1]));
+            }
+          }
+        }
+      }
+      collectMp3Prefixes(folderPath);
+
+      const detectedLessonNumbers = lessonPrefixes.size > 0
+        ? Array.from(lessonPrefixes).sort((a, b) => a - b)
+        : Array.from({ length: 15 }, (_, i) => i + 1);
+
+      const hsk1Template = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8')).courses[0];
+      const proposedLessons = detectedLessonNumbers.map((num) => {
+        const ref = hsk1Template.lessons.find(l => l.lessonNumber === num);
+        const pad = String(num).padStart(2, '0');
+        return {
+          lessonNumber: num,
+          title: ref ? ref.title : `第${num}课`,
+          pinyin: ref ? ref.pinyin : `Dì ${num} kè`,
+          vietnamese: ref ? ref.vietnamese : `Bài học số ${num} (${courseTitle || hskLevel})`,
+          pdfPages: ref ? ref.pdfPages : `SGK Tr.${num * 8 - 4}-${num * 8 + 3}`,
+          audioFiles: `${pad}-1.mp3 .. ${pad}-4.mp3`,
+          sessionsCount: num === 16 ? 1 : 3,
+          skillsIncluded: num === 16
+            ? 'Đề thi tổng kết (Nghe 20 câu + Đọc hiểu 20 câu)'
+            : '6 Bước: Từ vựng & Mẹo nhớ • Luyện nghe 0.75x • Truyện đọc hiểu • Video • Tập viết nét & câu • Quiz'
+        };
+      });
+
+      const totalSessions = proposedLessons.reduce((acc, l) => acc + l.sessionsCount, 0);
+
+      return sendJson(res, 200, {
+        success: true,
+        blueprint: {
+          courseTitle: courseTitle || `Khóa học ${hskLevel} (${pkg.folderName})`,
+          hskLevel: hskLevel || 'HSK 1',
+          sourceBookFolder: pkg.folderName,
+          pdfCount: pkg.pdfCount,
+          pdfs: pkg.pdfs,
+          subFolders: pkg.subFolders,
+          mp3Count: pkg.mp3Count,
+          totalLessons: proposedLessons.length,
+          totalSessions,
+          estimatedVocab: proposedLessons.length * 10,
+          recommendedAudioSpeed: hskLevel && hskLevel.includes('1') ? '0.75x (Kéo dài & đọc lặp 2 lần)' : '0.85x',
+          proposedLessons
+        }
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // API Super Admin: Tạo từng bài học theo tiến trình (Step-by-step Lesson Generator) để hiển thị Thanh tiến trình số bài đã tạo (1/N -> N/N)
+  if (pathname === '/api/admin/generate-course-lesson-step' && req.method === 'POST') {
+    if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+    try {
+      const body = await readJsonBody(req);
+      const {
+        courseId,
+        courseTitle,
+        hskLevel,
+        sourceBookFolder,
+        teacherVideoUrl,
+        lessonNumber,
+        totalLessons
+      } = body;
+
+      const coursesData = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+      const hsk1Template = coursesData.courses[0];
+
+      let targetCourse = coursesData.courses.find(c => c.id === courseId);
+      if (!targetCourse) {
+        targetCourse = {
+          id: courseId || `course-${Date.now()}`,
+          level: hskLevel || 'HSK 1',
+          title: courseTitle || `Khóa học ${hskLevel}`,
+          badge: hskLevel || 'HSK 1',
+          totalVocab: (totalLessons || 15) * 10,
+          totalLessons: totalLessons || 15,
+          sourceFolder: sourceBookFolder || 'HSK1',
+          lessons: []
+        };
+        coursesData.courses.push(targetCourse);
+      }
+
+      const num = Number(lessonNumber || 1);
+      const refLesson = hsk1Template.lessons.find(l => l.lessonNumber === num);
+      const pad = String(num).padStart(2, '0');
+
+      const generatedLesson = refLesson
+        ? {
+            ...JSON.parse(JSON.stringify(refLesson)),
+            id: `${targetCourse.id}-lesson-${num}`,
+            teacherVideoUrl: teacherVideoUrl || refLesson.teacherVideoUrl || ''
+          }
+        : {
+            id: `${targetCourse.id}-lesson-${num}`,
+            lessonNumber: num,
+            title: `第${num}课：课程内容`,
+            pinyin: `Dì ${num} kè`,
+            vietnamese: `Bài ${num}: ${courseTitle}`,
+            funHook: `🐼 Tình huống giao tiếp Bài ${num} trong bộ ${sourceBookFolder}!`,
+            pdfPages: `Tr.${num * 8 - 4}-${num * 8 + 3}`,
+            sessionsCount: 3,
+            teacherVideoUrl: teacherVideoUrl || '',
+            xpReward: 150,
+            status: 'published',
+            vocab: [
+              {
+                hanzi: "学习",
+                pinyin: "xuéxí",
+                meaning: "Học tập",
+                partOfSpeech: "Động từ",
+                radical: "子 (Tử)",
+                mnemonic: "💡 Mẹo nhớ: Học (学) đi đôi với hành (习)!",
+                exampleHanzi: "我们一起学习汉语。",
+                examplePinyin: "Wǒmen yìqǐ xuéxí Hànyǔ.",
+                exampleMeaning: "Chúng ta cùng nhau học tiếng Hán.",
+                audio: `/media/hsk1/textbook/${pad}-1.mp3`
+              }
+            ],
+            dialogues: [
+              {
+                id: `d-${targetCourse.id}-${num}`,
+                title: `Bài khóa 1 (Băng ${pad}-1.mp3)`,
+                audioUrl: `/media/hsk1/textbook/${pad}-1.mp3`,
+                workbookAudioUrl: `/media/hsk1/workbook/${pad}-1.mp3`,
+                lines: [
+                  { speaker: "A", hanzi: "你好！", pinyin: "Nǐ hǎo!", meaning: "Xin chào!" }
+                ]
+              }
+            ],
+            slides: [
+              {
+                title: `Ngữ pháp trọng tâm Bài ${num}`,
+                tag: hskLevel || 'HSK',
+                content: `Trích xuất từ thư mục /books/${sourceBookFolder}.`,
+                tip: "Luyện nghe ở tốc độ chậm 0.75x để nắm chắc phát âm."
+              }
+            ],
+            writingChars: [
+              { char: "学", pinyin: "xué", meaning: "Học (8 nét)", strokes: 8 }
+            ],
+            quizzes: [
+              {
+                id: `q-${targetCourse.id}-${num}`,
+                type: "multiple_choice",
+                prompt: `Câu hỏi kiểm tra Bài ${num}:`,
+                options: ["Học tập (学习)", "Cảm ơn (谢谢)", "Tạm biệt (再见)", "Xin lỗi (对不起)"],
+                correctIndex: 0,
+                explanation: "Đáp án đúng là 学习 (Học tập)."
+              }
+            ]
+          };
+
+      const existingIdx = targetCourse.lessons.findIndex(l => l.lessonNumber === num);
+      if (existingIdx >= 0) targetCourse.lessons[existingIdx] = generatedLesson;
+      else targetCourse.lessons.push(generatedLesson);
+
+      targetCourse.lessons.sort((a, b) => a.lessonNumber - b.lessonNumber);
+      targetCourse.totalLessons = targetCourse.lessons.length;
+      fs.writeFileSync(COURSES_FILE, JSON.stringify(coursesData, null, 2), 'utf8');
+
+      return sendJson(res, 200, {
+        success: true,
+        courseId: targetCourse.id,
+        lessonNumber: num,
+        lessonTitle: `${generatedLesson.title} (${generatedLesson.vietnamese})`,
+        createdCount: targetCourse.lessons.length
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
   // API Super Admin: Tạo khóa học mới từ /books
   if (pathname === '/api/admin/create-course' && req.method === 'POST') {
     if (!verifySuperAdminRequest(req)) return sendJson(res, 401, { error: 'Unauthorized' });

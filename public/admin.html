@@ -247,9 +247,47 @@
               <label>Link Video Giáo Viên (Tùy chọn):</label>
               <input type="url" id="create-course-video" class="form-control" placeholder="https://cdn.cinahsk.com/video.mp4" />
             </div>
-            <button class="btn btn-cinnabar btn-block" onclick="createCourseFromBook()">
-              ⚡ Sinh Nội Dung Bài Học & Mở Trình Biên Tập
+
+            <!-- BƯỚC 2A: NÚT PHÂN TÍCH & MÔ TẢ CẤU TRÚC KHÓA HỌC ĐỂ DUYỆT TRƯỚC -->
+            <button type="button" class="btn btn-ink btn-block" onclick="previewCourseBlueprint()">
+              🔍 1. Phân Tích Học Liệu & Xem Trước Cấu Trúc Khóa Học
             </button>
+
+            <!-- HỘP HIỂN THỊ BẢN MÔ TẢ CẤU TRÚC KHÓA HỌC ĐỂ DUYỆT TRƯỚC KHI TẠO -->
+            <div id="course-blueprint-preview-box" class="paper-card hidden" style="margin-top:16px;background:var(--paper-inner);border:2px solid var(--wood-gold);">
+              <div class="card-header">
+                <div>
+                  <span class="seal-tag">BẢN THIẾT KẾ KHÓA HỌC TỪ HỌC LIỆU</span>
+                  <h4 id="bp-title" style="font-size:17px;font-family:'Noto Serif SC',serif;">Cấu Trúc Khóa Học Đề Xuất</h4>
+                </div>
+                <span id="bp-badge" class="badge-cinnabar">Chờ duyệt</span>
+              </div>
+
+              <div id="bp-summary-metrics" class="raw-files-summary" style="margin-bottom:12px;"></div>
+
+              <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink-dark);">
+                📋 Danh sách các Bài học & Kỹ năng sẽ được AI tạo sinh (Tích chọn những bài muốn tạo):
+              </div>
+              <div id="bp-lessons-list" style="max-height:240px;overflow-y:auto;background:var(--paper-card);border:1px solid var(--paper-border);border-radius:8px;padding:10px;margin-bottom:14px;"></div>
+
+              <!-- BƯỚC 2B: NÚT DUYỆT & BẮT ĐẦU TẠO KHÓA HỌC -->
+              <button type="button" id="btn-approve-create-course" class="btn btn-cinnabar btn-block" onclick="approveAndGenerateCourseLessons()">
+                ✅ 2. Duyệt Cấu Trúc & Bắt Đầu Tạo Khóa Học
+              </button>
+            </div>
+
+            <!-- THANH TIẾN TRÌNH SỐ LƯỢNG BÀI HỌC ĐÃ TẠO ĐƯỢC (1/N -> N/N) -->
+            <div id="course-gen-progress-wrapper" class="upload-progress-wrapper hidden">
+              <div class="upload-progress-header">
+                <span id="course-gen-status">🤖 Đang tạo bài học...</span>
+                <strong id="course-gen-counter">0 / 0 bài (0%)</strong>
+              </div>
+              <div class="upload-progress-track">
+                <div id="course-gen-bar" class="upload-progress-fill" style="width: 0%;"></div>
+              </div>
+              <div id="course-gen-detail" class="upload-progress-detail">Đang chuẩn bị...</div>
+            </div>
+
             <div id="create-course-log" class="ai-log-box hidden"></div>
           </div>
         </div>

@@ -47,6 +47,16 @@
       <div class="stat-scroll rank" id="stat-rank">
         🏵️ Thư Sinh Nhập Môn
       </div>
+      <!-- BỘ ĐIỀU CHỈNH TỐC ĐỘ ÂM THANH TOÀN CỤC THEO TRÌNH ĐỘ -->
+      <div class="stat-scroll speed-control-top" title="Tốc độ giọng đọc mẫu & băng ghi âm MP3">
+        <span>🐢 Tốc độ nghe:</span>
+        <select id="global-speed-select" class="top-speed-select" onchange="setAudioPlaybackSpeed(Number(this.value))">
+          <option value="0.6">0.60x (Chậm kỹ - Mới học)</option>
+          <option value="0.75" selected>0.75x (Chuẩn HSK 1-2)</option>
+          <option value="0.85">0.85x (Chuẩn HSK 3-4)</option>
+          <option value="1">1.00x (Tốc độ bản xứ)</option>
+        </select>
+      </div>
       <button class="btn btn-outline-ink btn-sm" onclick="openOnboardingModal()">
         ❓ Hướng dẫn học
       </button>
@@ -236,8 +246,10 @@
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
             <div class="speed-pill-group">
               <span>Tốc độ băng:</span>
-              <button id="btn-speed-slow" class="mode-pill" onclick="setAudioPlaybackSpeed(0.75)">🐢 Chậm 0.75x</button>
-              <button id="btn-speed-normal" class="mode-pill active" onclick="setAudioPlaybackSpeed(1.0)">🐇 Chuẩn 1.0x</button>
+              <button id="btn-speed-06" class="mode-pill" onclick="setAudioPlaybackSpeed(0.6)">🐌 0.6x (Rất chậm)</button>
+              <button id="btn-speed-slow" class="mode-pill active" onclick="setAudioPlaybackSpeed(0.75)">🐢 0.75x (HSK 1-2)</button>
+              <button id="btn-speed-085" class="mode-pill" onclick="setAudioPlaybackSpeed(0.85)">🚶 0.85x (Vừa)</button>
+              <button id="btn-speed-normal" class="mode-pill" onclick="setAudioPlaybackSpeed(1.0)">🐇 1.0x (Bản xứ)</button>
             </div>
             <label class="toggle-pinyin">
               <input type="checkbox" id="chk-show-pinyin" checked onchange="renderDialogues()" />

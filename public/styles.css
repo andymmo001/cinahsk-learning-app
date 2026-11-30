@@ -1818,6 +1818,22 @@ body {
   font-weight: 600;
 }
 
+.speed-control-top {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.top-speed-select {
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--cinnabar);
+  cursor: pointer;
+  outline: none;
+}
+
 .listening-dictation-box {
   margin-top: 22px;
   background: linear-gradient(135deg, #fffdf9, #f5ebd6);
