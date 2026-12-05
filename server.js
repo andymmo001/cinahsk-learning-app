@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
-const { execFileSync } = require('child_process');
+const { execFileSync, execFile } = require('child_process');
 
 const PORT = process.env.PORT || 3000;
 const ROOT_DIR = __dirname;
@@ -19,6 +19,75 @@ const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'hsk_super_admi
 const WP_SHARED_SECRET = process.env.WP_WEBHOOK_SECRET || 'hsk_super_secret_bridge_key_2026';
 
 const loginAttempts = new Map();
+const edgeTtsPending = new Map();
+
+// Chuyển đổi thông số giọng & tốc độ sang cấu hình Microsoft Edge Neural TTS (edge-tts)
+const EDGE_VOICE_MAP = {
+  female: 'zh-CN-XiaoxiaoNeural',
+  xiaoxiao: 'zh-CN-XiaoxiaoNeural',
+  male: 'zh-CN-YunxiNeural',
+  yunxi: 'zh-CN-YunxiNeural',
+  xiaoyi: 'zh-CN-XiaoyiNeural',
+  yunjian: 'zh-CN-YunjianNeural'
+};
+
+function resolveEdgeVoice(voiceParam) {
+  const key = String(voiceParam || 'female').toLowerCase().trim();
+  if (EDGE_VOICE_MAP[key]) return EDGE_VOICE_MAP[key];
+  if (/^zh-(CN|TW|HK)-[A-Za-z]+Neural$/.test(String(voiceParam || ''))) return String(voiceParam);
+  return 'zh-CN-XiaoxiaoNeural';
+}
+
+function resolveEdgeRate(rateParam, slowFlag) {
+  let num = parseFloat(rateParam);
+  if (isNaN(num)) {
+    num = slowFlag ? 0.75 : 0.9;
+  }
+  // Quy đổi sang phần trăm tốc độ gốc của Edge-TTS (-45% đến +20%)
+  const pct = Math.max(-45, Math.min(20, Math.round((num - 1) * 100)));
+  return pct >= 0 ? `+${pct}%` : `${pct}%`;
+}
+
+function generateEdgeTtsFile(text, voiceName, rateStr, outputPath) {
+  if (edgeTtsPending.has(outputPath)) {
+    return edgeTtsPending.get(outputPath);
+  }
+  const tmpPath = `${outputPath}.${process.pid}.${Date.now()}.tmp.mp3`;
+  const promise = new Promise((resolve, reject) => {
+    execFile(
+      'python3',
+      [
+        '-m', 'edge_tts',
+        '--voice', voiceName,
+        `--rate=${rateStr}`,
+        '--text', text,
+        '--write-media', tmpPath
+      ],
+      { timeout: 20000 },
+      (err) => {
+        if (err) {
+          try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (e) {}
+          return reject(err);
+        }
+        try {
+          if (fs.existsSync(tmpPath) && fs.statSync(tmpPath).size > 200) {
+            fs.renameSync(tmpPath, outputPath);
+            return resolve(outputPath);
+          }
+          try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (e) {}
+          return reject(new Error('Edge-TTS returned empty audio'));
+        } catch (fsErr) {
+          return reject(fsErr);
+        }
+      }
+    );
+  }).finally(() => {
+    edgeTtsPending.delete(outputPath);
+  });
+
+  edgeTtsPending.set(outputPath, promise);
+  return promise;
+}
 
 fs.mkdirSync(path.join(DATA_DIR, 'courses'), { recursive: true });
 fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
@@ -1951,57 +2020,62 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
     }
   }
 
-  // API Phát âm thanh Tiếng Trung Chuẩn Bản Xứ (100% Pure Mandarin Neural TTS Proxy - Loại bỏ hoàn toàn tiếng Anh trong băng MP3 gốc hoặc trình duyệt thiếu voice zh-CN)
+  // API Phát âm thanh Tiếng Trung Neural Chuẩn Bản Xứ (Microsoft Edge-TTS: Xiaoxiao Nữ / Yunxi Nam + Cache ổ đĩa)
   if (pathname === '/api/tts' && req.method === 'GET') {
-    const text = String(parsedUrl.query.text || '').trim();
+    const text = String(parsedUrl.query.text || '').trim().slice(0, 600);
     const slow = parsedUrl.query.slow === '1' || parsedUrl.query.slow === 'true';
+    const voiceName = resolveEdgeVoice(parsedUrl.query.voice);
+    const rateStr = resolveEdgeRate(parsedUrl.query.rate, slow);
+
     if (!text) {
       res.writeHead(400);
       return res.end('Missing text');
     }
 
-    // Cache file MP3 đã sinh vào /data/audio để phát tức thì 0ms ở những lần sau
     const cacheDir = path.join(DATA_DIR, 'audio');
     fs.mkdirSync(cacheDir, { recursive: true });
-    const hashKey = crypto.createHash('md5').update(`${text}_${slow ? 'slow' : 'norm'}`).digest('hex');
-    const cachedMp3Path = path.join(cacheDir, `${hashKey}.mp3`);
+    const hashKey = crypto.createHash('md5').update(`edge|${voiceName}|${rateStr}|${text}`).digest('hex');
+    const cachedMp3Path = path.join(cacheDir, `edge_${hashKey}.mp3`);
 
     if (fs.existsSync(cachedMp3Path) && fs.statSync(cachedMp3Path).size > 200) {
       return serveMediaFile(req, res, cachedMp3Path);
     }
 
-    const ttsSpeed = slow ? '0.24' : '0.8';
-    const googleTtsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=${ttsSpeed}&q=${encodeURIComponent(text)}`;
+    try {
+      await generateEdgeTtsFile(text, voiceName, rateStr, cachedMp3Path);
+      return serveMediaFile(req, res, cachedMp3Path);
+    } catch (edgeErr) {
+      console.warn('Edge-TTS fallback to Google TTS:', edgeErr.message);
+      const ttsSpeed = slow ? '0.24' : '0.8';
+      const googleTtsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=${ttsSpeed}&q=${encodeURIComponent(text)}`;
 
-    https.get(googleTtsUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
-      }
-    }, (ttsRes) => {
-      if (ttsRes.statusCode !== 200) {
-        res.writeHead(502);
-        return res.end('TTS upstream error');
-      }
-      const chunks = [];
-      ttsRes.on('data', c => chunks.push(c));
-      ttsRes.on('end', () => {
-        const buf = Buffer.concat(chunks);
-        if (buf.length > 200) {
-          try { fs.writeFileSync(cachedMp3Path, buf); } catch (e) {}
+      https.get(googleTtsUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
         }
-        res.writeHead(200, {
-          'Content-Type': 'audio/mpeg',
-          'Content-Length': buf.length,
-          'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'public, max-age=31536000'
+      }, (ttsRes) => {
+        if (ttsRes.statusCode !== 200) {
+          res.writeHead(502);
+          return res.end('TTS upstream error');
+        }
+        const chunks = [];
+        ttsRes.on('data', c => chunks.push(c));
+        ttsRes.on('end', () => {
+          const buf = Buffer.concat(chunks);
+          res.writeHead(200, {
+            'Content-Type': 'audio/mpeg',
+            'Content-Length': buf.length,
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'public, max-age=86400'
+          });
+          res.end(buf);
         });
-        res.end(buf);
+      }).on('error', (err) => {
+        res.writeHead(500);
+        res.end(err.message);
       });
-    }).on('error', (err) => {
-      res.writeHead(500);
-      res.end(err.message);
-    });
-    return;
+      return;
+    }
   }
 
   // Phục vụ file MP3 từ thư mục HSK1 / books hoặc tự động Redirect 302 sang Cloudflare R2 CDN nếu chạy trên Coolify

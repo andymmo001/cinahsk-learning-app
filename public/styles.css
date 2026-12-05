@@ -947,6 +947,12 @@ body {
   background: #fffdf9;
 }
 
+.dialogue-line.active-speaking-line {
+  border-color: var(--cinnabar);
+  background: #fef2f2;
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.2);
+}
+
 .speaker-avatar {
   width: 36px;
   height: 36px;

@@ -33,9 +33,24 @@ let currentCharObject = null;
 let writingPracticeMode = 'guided';
 let currentQuizState = { totalStrokes: 7, completedStrokes: 0, mistakes: 0, score: 100 };
 let currentAudioSpeed = 0.75; // Mặc định chậm lại ở 0.75x phù hợp với trình độ người mới học HSK 1-2
+let currentVoiceGender = localStorage.getItem('cinahsk_voice_gender') || 'female';
 let caughtListeningWords = [];
 let showReadingPinyin = true;
 let showReadingTranslation = false;
+
+function setVoiceGender(gender) {
+  currentVoiceGender = gender === 'male' ? 'male' : 'female';
+  localStorage.setItem('cinahsk_voice_gender', currentVoiceGender);
+  const sel = document.getElementById('global-voice-select');
+  if (sel) sel.value = currentVoiceGender;
+}
+
+function getSpeakerVoice(speaker, lineIndex = 0) {
+  const sp = String(speaker || '').trim().toUpperCase();
+  if (sp === 'B' || sp === 'D' || sp === '男' || sp.includes('NAM')) return 'male';
+  if (sp === 'A' || sp === 'C' || sp === '女' || sp.includes('NỮ')) return 'female';
+  return lineIndex % 2 === 1 ? 'male' : 'female';
+}
 
 // Bảng quy chuẩn tốc độ âm thanh tự động theo cấp độ HSK của học viên
 function getRecommendedSpeedForLevel(levelStr = 'HSK 1') {
@@ -167,6 +182,8 @@ async function initApp() {
     }
 
     renderTopStats();
+    const voiceSel = document.getElementById('global-voice-select');
+    if (voiceSel) voiceSel.value = currentVoiceGender;
     renderHskLevelSelector();
     renderLessonMap();
     renderCharacterCollection();
@@ -252,6 +269,8 @@ function chooseHskLevel(courseId, levelName) {
     setAudioPlaybackSpeed(getRecommendedSpeedForLevel(levelName));
     awardXp(0, [], null, 0, levelName);
     renderTopStats();
+    const voiceSel = document.getElementById('global-voice-select');
+    if (voiceSel) voiceSel.value = currentVoiceGender;
     renderHskLevelSelector();
     renderLessonMap();
     renderActiveLesson();
@@ -510,52 +529,71 @@ function nextVocab() {
 }
 
 // ============================================================================
-// HỆ THỐNG ÂM THANH 100% TIẾNG TRUNG CHUẨN BẮC KINH (PURE MANDARIN AUDIO)
-// Loại bỏ hoàn toàn lời dẫn Tiếng Anh ("Lesson 1, Text 1, you, good...") trong file MP3 gốc của NXB
-// và tránh việc trình duyệt thiếu gói giọng zh-CN đọc nhầm sang giọng Tiếng Anh!
+// HỆ THỐNG ÂM THANH MICROSOFT EDGE NEURAL TTS (edge-tts) — 100% TIẾNG TRUNG BẢN XỨ
+// Hỗ trợ giọng Nữ (zh-CN-XiaoxiaoNeural) & Nam (zh-CN-YunxiNeural) đối thoại tự nhiên
 // ============================================================================
 let activeTtsTimer = null;
+let dialoguePlaybackSeq = 0;
 
 function extractPureChineseText(rawStr) {
   if (!rawStr) return '';
-  // Chỉ giữ lại các ký tự chữ Hán và dấu câu tiếng Trung để đảm bảo 100% không bao giờ đọc dính tiếng Anh hay tiếng Việt
   const matches = String(rawStr).match(/[\u4e00-\u9fa5，。？！、；：]+/g);
   return matches ? matches.join('，') : String(rawStr).trim();
 }
 
-function speakText(text) {
-  if (!text) return;
+function stopActiveAudioPlayback() {
+  dialoguePlaybackSeq++;
   if (activeTtsTimer) clearTimeout(activeTtsTimer);
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.querySelectorAll('.dialogue-line.active-speaking-line').forEach(el => {
+    el.classList.remove('active-speaking-line');
+  });
+  const player = document.getElementById('global-audio-player');
+  if (player) {
+    player.onended = null;
+    player.pause();
+  }
+}
+
+function buildEdgeTtsUrl(pureChinese, voiceGender, speedNum) {
+  const voice = voiceGender || currentVoiceGender || 'female';
+  const rate = typeof speedNum === 'number' ? speedNum : currentAudioSpeed;
+  return `/api/tts?text=${encodeURIComponent(pureChinese)}&voice=${encodeURIComponent(voice)}&rate=${encodeURIComponent(rate)}`;
+}
+
+function speakText(text, overrideVoice = null, disableSecondRepeat = false) {
+  if (!text) return;
+  stopActiveAudioPlayback();
 
   const pureChinese = extractPureChineseText(text);
   if (!pureChinese) return;
 
+  const voice = overrideVoice || currentVoiceGender || 'female';
   const isSlowMode = currentAudioSpeed <= 0.85;
   const player = document.getElementById('global-audio-player');
-  const ttsUrl1 = `/api/tts?text=${encodeURIComponent(pureChinese)}&slow=${isSlowMode ? '1' : '0'}`;
 
-  player.src = ttsUrl1;
-  player.preservesPitch = true;
-  player.mozPreservesPitch = true;
-  player.webkitPreservesPitch = true;
-  player.playbackRate = currentAudioSpeed;
+  // Edge-TTS tổng hợp tốc độ chậm tự nhiên ngay trong lõi Neural -> giữ playbackRate = 1.0 để giọng trong trẻo nhất
+  player.src = buildEdgeTtsUrl(pureChinese, voice, currentAudioSpeed);
+  player.playbackRate = 1.0;
 
-  // Nếu là từ vựng hoặc câu ngắn (<= 6 chữ Hán) ở trình độ sơ cấp -> Tự động đọc lặp lại lần 2 chậm rõ từng chữ sau 650ms
-  player.onended = () => {
-    player.onended = null;
-    if (pureChinese.length <= 6 && isSlowMode) {
+  // Với từ đơn / cụm ngắn (<= 4 chữ Hán) ở trình độ sơ cấp -> đọc lặp lại lần 2 chậm hơn nữa sau 600ms để thấm âm
+  const mySeq = dialoguePlaybackSeq;
+  if (!disableSecondRepeat && pureChinese.length <= 4 && isSlowMode) {
+    player.onended = () => {
+      player.onended = null;
+      if (mySeq !== dialoguePlaybackSeq) return;
       activeTtsTimer = setTimeout(() => {
-        const spacedChinese = Array.from(pureChinese.replace(/[，。？！]/g, '')).join('，');
-        player.src = `/api/tts?text=${encodeURIComponent(spacedChinese)}&slow=1`;
-        player.playbackRate = Math.max(0.6, currentAudioSpeed - 0.08);
+        if (mySeq !== dialoguePlaybackSeq) return;
+        const spacedChinese = Array.from(pureChinese.replace(/[，。？！、]/g, '')).join('，');
+        const slowerRate = Math.max(0.55, Number((currentAudioSpeed - 0.1).toFixed(2)));
+        player.src = buildEdgeTtsUrl(spacedChinese, voice, slowerRate);
+        player.playbackRate = 1.0;
         player.play().catch(() => {});
-      }, 650);
-    }
-  };
+      }, 600);
+    };
+  }
 
   player.play().catch(() => {
-    // Fallback nếu mất mạng mới gọi giọng zh-CN của máy
     if ('speechSynthesis' in window) {
       const utter = new SpeechSynthesisUtterance(pureChinese);
       utter.lang = 'zh-CN';
@@ -571,24 +609,57 @@ function speakCurrentVocab() {
   if (item) speakText(item.hanzi);
 }
 
-// Phát cả từ vựng kèm câu ví dụ bằng 100% Tiếng Trung chuẩn (thay vì phát đầu file MP3 gốc có tiếng Anh giới thiệu)
+// Phát từ vựng kèm câu ví dụ bằng giọng Edge Neural TTS bản xứ
 function playRealMp3ForVocab() {
   const list = appState.activeLesson?.vocab || [];
   const item = list[appState.vocabIndex];
   if (!item) return;
   const fullChinese = item.exampleHanzi
-    ? `${item.hanzi}，${item.exampleHanzi}`
+    ? `${item.hanzi}。${item.exampleHanzi}`
     : item.hanzi;
-  speakText(fullChinese);
+  speakText(fullChinese, null, true);
 }
 
-// Phát toàn bộ các câu chữ Hán của một đoạn hội thoại (100% Tiếng Trung sạch, không có lời dẫn tiếng Anh ở đầu băng)
+// Phát tuần tự từng câu của đoạn hội thoại với 2 giọng đối thoại: Nhân vật A (Nữ - Xiaoxiao) & Nhân vật B (Nam - Yunxi)
 function playPureMandarinDialogue(dialogueIndex) {
   const dialogues = appState.activeLesson?.dialogues || [];
   const d = dialogues[dialogueIndex];
-  if (!d || !d.lines) return;
-  const allChineseLines = d.lines.map(l => extractPureChineseText(l.hanzi)).filter(Boolean).join('。');
-  speakText(allChineseLines);
+  if (!d || !d.lines || d.lines.length === 0) return;
+
+  stopActiveAudioPlayback();
+  const mySeq = dialoguePlaybackSeq;
+  const player = document.getElementById('global-audio-player');
+
+  let lineIdx = 0;
+  function playNextLine() {
+    if (mySeq !== dialoguePlaybackSeq) return;
+    document.querySelectorAll('.dialogue-line.active-speaking-line').forEach(el => {
+      el.classList.remove('active-speaking-line');
+    });
+
+    if (lineIdx >= d.lines.length) return;
+    const line = d.lines[lineIdx];
+    const lineEl = document.getElementById(`dlg-${dialogueIndex}-line-${lineIdx}`);
+    if (lineEl) lineEl.classList.add('active-speaking-line');
+
+    const pureText = extractPureChineseText(line.hanzi);
+    const speakerVoice = getSpeakerVoice(line.speaker, lineIdx);
+
+    player.src = buildEdgeTtsUrl(pureText, speakerVoice, currentAudioSpeed);
+    player.playbackRate = 1.0;
+    player.onended = () => {
+      player.onended = null;
+      if (mySeq !== dialoguePlaybackSeq) return;
+      lineIdx++;
+      activeTtsTimer = setTimeout(playNextLine, 450);
+    };
+    player.play().catch(() => {
+      lineIdx++;
+      activeTtsTimer = setTimeout(playNextLine, 300);
+    });
+  }
+
+  playNextLine();
 }
 
 function playAudioUrl(url, fallbackChineseText = '') {
@@ -596,8 +667,8 @@ function playAudioUrl(url, fallbackChineseText = '') {
     speakText(fallbackChineseText);
     return;
   }
+  stopActiveAudioPlayback();
   const player = document.getElementById('global-audio-player');
-  player.onended = null;
   player.src = url;
   player.preservesPitch = true;
   player.mozPreservesPitch = true;
@@ -622,7 +693,7 @@ function setAudioPlaybackSpeed(speed) {
   }
 
   const player = document.getElementById('global-audio-player');
-  if (player) {
+  if (player && (!player.src || !player.src.includes('/api/tts'))) {
     player.preservesPitch = true;
     player.playbackRate = speed;
   }
@@ -695,7 +766,7 @@ function renderDialogues() {
         <h4>📜 ${d.title}</h4>
         <div class="dialogue-audio-controls">
           <button class="btn btn-cinnabar btn-sm" onclick="playPureMandarinDialogue(${dIdx})">
-            ▶️ Nghe Hội Thoại Tiếng Trung Chuẩn (${currentAudioSpeed}x)
+            ▶️ Nghe Hội Thoại Nam–Nữ (${currentAudioSpeed}x)
           </button>
           <button class="btn btn-outline-ink btn-sm" onclick="playAudioUrl('${d.audioUrl}')">
             💿 Băng Gốc NXB (${currentAudioSpeed}x)
@@ -703,19 +774,22 @@ function renderDialogues() {
         </div>
       </div>
 
-      ${(d.lines || []).map(line => `
-        <div class="dialogue-line" onclick="speakText('${line.hanzi}')">
+      ${(d.lines || []).map((line, lIdx) => {
+        const spVoice = getSpeakerVoice(line.speaker, lIdx);
+        return `
+        <div class="dialogue-line" id="dlg-${dIdx}-line-${lIdx}" onclick="speakText('${line.hanzi}', '${spVoice}', true)">
           <div style="display:flex;align-items:center;">
-            <span class="speaker-avatar speaker-${line.speaker}">${line.speaker}</span>
+            <span class="speaker-avatar speaker-${line.speaker}" title="${spVoice === 'male' ? 'Giọng Nam (Vân Hy)' : 'Giọng Nữ (Hiểu Hiểu)'}">${line.speaker}</span>
             <div>
               <div class="line-hanzi">${blindListen ? '🙈 [Bấm để nghe câu này bằng tai]' : line.hanzi}</div>
               ${(!blindListen && showPinyin) ? `<div class="line-pinyin">${line.pinyin}</div>` : ''}
               <div class="line-meaning">${blindListen ? '(Đã ẩn chữ Hán để luyện phản xạ nghe)' : line.meaning}</div>
             </div>
           </div>
-          <span class="badge-ink">🔊 Nghe câu</span>
+          <span class="badge-ink">${spVoice === 'male' ? '👨 Nghe câu' : '👩 Nghe câu'}</span>
         </div>
-      `).join('')}
+      `;
+      }).join('')}
     </div>
   `).join('');
 

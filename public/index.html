@@ -47,14 +47,21 @@
       <div class="stat-scroll rank" id="stat-rank">
         🏵️ Thư Sinh Nhập Môn
       </div>
-      <!-- BỘ ĐIỀU CHỈNH TỐC ĐỘ ÂM THANH TOÀN CỤC THEO TRÌNH ĐỘ -->
-      <div class="stat-scroll speed-control-top" title="Tốc độ giọng đọc mẫu & băng ghi âm MP3">
-        <span>🐢 Tốc độ nghe:</span>
+      <!-- BỘ ĐIỀU CHỈNH TỐC ĐỘ & GIỌNG ĐỌC NEURAL TOÀN CỤC -->
+      <div class="stat-scroll speed-control-top" title="Tốc độ giọng đọc mẫu & băng ghi âm">
+        <span>🐢 Tốc độ:</span>
         <select id="global-speed-select" class="top-speed-select" onchange="setAudioPlaybackSpeed(Number(this.value))">
-          <option value="0.6">0.60x (Chậm kỹ - Mới học)</option>
-          <option value="0.75" selected>0.75x (Chuẩn HSK 1-2)</option>
-          <option value="0.85">0.85x (Chuẩn HSK 3-4)</option>
-          <option value="1">1.00x (Tốc độ bản xứ)</option>
+          <option value="0.6">0.60x (Chậm kỹ)</option>
+          <option value="0.75" selected>0.75x (HSK 1-2)</option>
+          <option value="0.85">0.85x (HSK 3-4)</option>
+          <option value="1">1.00x (Bản xứ)</option>
+        </select>
+      </div>
+      <div class="stat-scroll speed-control-top" title="Chọn giọng đọc AI bản xứ">
+        <span>🗣️ Giọng:</span>
+        <select id="global-voice-select" class="top-speed-select" onchange="setVoiceGender(this.value)">
+          <option value="female" selected>👩 Nữ (Hiểu Hiểu)</option>
+          <option value="male">👨 Nam (Vân Hy)</option>
         </select>
       </div>
       <button class="btn btn-outline-ink btn-sm" onclick="openOnboardingModal()">

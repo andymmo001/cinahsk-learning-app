@@ -19,5 +19,6 @@ HSK5/
 HSK6/
 data/uploads/
 data/raw_pdfs/
+data/audio/
 *.pdf
 *.zip
